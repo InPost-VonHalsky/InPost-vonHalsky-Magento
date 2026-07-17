@@ -1,5 +1,5 @@
 {
-    "name": "inpost/module-von-halsky",
+    "name": "inpost-vonhalsky/module-magento",
     "description": "VonHalsky integration module for Magento 2.4.x (PHP 8.1+)",
     "type": "magento2-module",
     "version": "1.0.0",

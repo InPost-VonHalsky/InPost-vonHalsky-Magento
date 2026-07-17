@@ -23,7 +23,7 @@ The VonHalsky module connects Magento 2 stores with InPost marketplace services.
 
 ## Installation
 
-The module is published on Packagist as `inpost/module-von-halsky`, together with its InPost PHP SDK. Installation is a standard `composer require` — no `repositories` configuration is needed.
+The module is published on Packagist as `inpost-vonhalsky/module-magento`, together with its InPost PHP SDK. Installation is a standard `composer require` — no `repositories` configuration is needed.
 
 > 📚 **Separate SDK repository.** The InPost PHP SDK is maintained in its own repository — [InPost-vonHalsky-api-sdk-php](https://github.com/InPost-VonHalsky/InPost-vonHalsky-api-sdk-php) (Packagist: `inpostapi/inpost-vonhalsky-api-sdk-php`). Composer pulls it in automatically as a dependency of the module; you do not install it separately.
 
@@ -32,7 +32,7 @@ The module is published on Packagist as `inpost/module-von-halsky`, together wit
 From the Magento root:
 
 ```bash
-composer require inpost/module-von-halsky
+composer require inpost-vonhalsky/module-magento
 ```
 
 Composer resolves the module and its dependencies (the InPost PHP SDK `inpostapi/inpost-vonhalsky-api-sdk-php` and `league/oauth2-client`) automatically from Packagist.
@@ -51,7 +51,7 @@ bin/magento cache:flush
 ### 3. Upgrading to a new release
 
 ```bash
-composer update inpost/module-von-halsky
+composer update inpost-vonhalsky/module-magento
 bin/magento setup:upgrade
 bin/magento setup:di:compile
 bin/magento cache:flush

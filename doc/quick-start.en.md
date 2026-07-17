@@ -1,6 +1,6 @@
 # VonHalsky — User Guide
 
-`inpost/module-von-halsky` · Magento 2.4.6–2.4.8 · v 1.0.0
+`inpost-vonhalsky/module-magento` · Magento 2.4.6–2.4.8 · v 1.0.0
 
 > 🇵🇱 Wersja polska: [quick-start.md](./quick-start.md)
 
