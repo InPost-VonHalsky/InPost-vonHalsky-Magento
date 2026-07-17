@@ -1,4 +1,4 @@
-# Moduł VonHalsky dla Magento 2.4.x (PHP 8.1+)
+# Moduł VonHalsky dla Magento 2.4.6–2.4.8 (PHP 8.1+)
 
 > 🇬🇧 English version: [README.md](./README.md)
 
@@ -15,7 +15,7 @@ Moduł VonHalsky łączy sklepy Magento 2 z usługami marketplace InPost. Synchr
 - [Panel administracyjny i CLI](#panel-administracyjny-i-cli)
 
 ## Wymagania
-- Magento Open Source / Adobe Commerce **2.4.x**
+- Magento Open Source / Adobe Commerce **2.4.6–2.4.8**
 - PHP **8.1** lub nowszy
 - Composer 2.x
 - Poprawne dane OAuth2 VonHalsky (Client ID i Client Secret)
