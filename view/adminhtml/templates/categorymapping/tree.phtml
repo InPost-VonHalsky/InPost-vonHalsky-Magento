@@ -1,0 +1,238 @@
+<?php
+/**
+ * @var \Inpost\VonHalsky\Block\Adminhtml\CategoryMapping\Tree $block
+ */
+?>
+
+<div id="<?= $block->escapeHtmlAttr($block->getData('category_mapping_data/tree_id') ?: 'inpost-category-tree') ?>" class="tree-wrapper">
+    <div class="tree-search">
+        <div class="tree-search-field">
+            <input type="text"
+                   class="tree-search-input"
+                   autocomplete="off"
+                   placeholder="<?= $block->escapeHtmlAttr(__('Search category…')) ?>"/>
+            <span class="tree-search-clear" title="<?= $block->escapeHtmlAttr(__('Clear')) ?>">&times;</span>
+        </div>
+        <div class="tree-search-results" style="display:none;"></div>
+    </div>
+    <div class="tree-holder jstree jstree-1 jstree-default">
+        <!-- Tree will be loaded here via JavaScript -->
+    </div>
+</div>
+
+<script type="text/x-magento-init">
+{
+    "#<?= $block->escapeJs($block->getData('category_mapping_data/tree_id') ?: 'inpost-category-tree') ?>": {
+        "categoryTree": {
+            "treeJson": <?= /* @noEscape */ $block->getTreeJson() ?>,
+            "editUrl": "<?= $block->escapeUrl($block->getEditUrl(0)) ?>",
+            "deleteUrl": "<?= $block->escapeUrl($block->getDeleteUrl(0)) ?>",
+            "addUrl": "<?= $block->escapeUrl($block->getAddUrl()) ?>",
+            "moveUrl": "<?= $block->escapeUrl($block->getMoveUrl()) ?>",
+            "loadTreeUrl": "<?= $block->escapeUrl($block->getLoadTreeUrl()) ?>",
+            "searchUrl": "<?= $block->escapeUrl($block->getSearchUrl()) ?>",
+            "currentMapping": <?= /* @noEscape */ json_encode($block->getCurrentMappingData()) ?>
+        }
+    }
+}
+</script>
+
+<script type="text/javascript">
+
+function editCategory(categoryId) {
+    // Use the category tree widget to load form
+    if (window.categoryTreeWidget) {
+        window.categoryTreeWidget.loadCategoryForm(categoryId);
+    } else {
+        // Fallback if widget is not available
+        var url = "<?= $block->escapeUrl($block->getEditUrl(0)) ?>".replace('id/0', 'id/' + categoryId);
+        location.href = url;
+    }
+}
+
+</script>
+
+<style type="text/css">
+.categories-tree-index {
+    display: flex;
+    height: 100%;
+}
+
+.categories-tree-container {
+    width: 300px;
+    min-width: 300px;
+    border-right: 1px solid #ddd;
+    background: #f8f8f8;
+    padding: 15px;
+}
+
+.categories-content-container {
+    flex: 1;
+    padding: 15px;
+}
+
+.tree-actions {
+    margin-bottom: 15px;
+}
+
+.tree-wrapper {
+    font-size: 12px;
+}
+
+/* Category search */
+.tree-search {
+    margin-bottom: 12px;
+}
+
+.tree-search-field {
+    position: relative;
+}
+
+.tree-search-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px 24px 6px 8px;
+    font-size: 12px;
+}
+
+.tree-search-clear {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #999;
+    font-size: 16px;
+    line-height: 1;
+    display: none;
+}
+
+.tree-search-clear:hover {
+    color: #333;
+}
+
+.tree-search-results {
+    margin-top: 6px;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    background: #fff;
+    max-height: calc(100vh - 320px);
+    overflow-y: auto;
+}
+
+.tree-search-results .search-result {
+    padding: 6px 8px;
+    cursor: pointer;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.tree-search-results .search-result:last-child {
+    border-bottom: none;
+}
+
+.tree-search-results .search-result:hover {
+    background: #e8f4fd;
+}
+
+.tree-search-results .search-result-name {
+    font-weight: 600;
+    color: #1976d2;
+}
+
+.tree-search-results .search-result-name .match {
+    background: #fff2a8;
+}
+
+.tree-search-results .search-result-path {
+    display: block;
+    color: #888;
+    font-size: 11px;
+    margin-top: 2px;
+}
+
+.tree-search-results .search-result-empty {
+    padding: 8px;
+    color: #888;
+    font-style: italic;
+}
+
+.tree-wrapper .jstree-anchor {
+    line-height: 24px;
+    height: 24px;
+}
+
+.tree-wrapper .jstree-icon {
+    width: 18px;
+    height: 18px;
+}
+
+.tree-wrapper .jstree-anchor:hover {
+    background: #e8f4fd;
+    border-radius: 3px;
+}
+
+.tree-wrapper .jstree-clicked {
+    background: #007bdb !important;
+    color: white !important;
+    border-radius: 3px;
+}
+
+.tree-node-actions {
+    float: right;
+    margin-right: 5px;
+}
+
+.tree-node-actions a {
+    margin-left: 5px;
+    color: #666;
+    text-decoration: none;
+}
+
+.tree-node-actions a:hover {
+    color: #333;
+}
+
+/* Enhanced styles for expanded paths and linked categories */
+.jstree-expanded-path > .jstree-anchor {
+    background: linear-gradient(90deg, #e3f2fd 0%, #f5f5f5 100%) !important;
+    border-left: 3px solid #2196f3 !important;
+    font-weight: 600 !important;
+    color: #1976d2 !important;
+}
+
+.jstree-linked-categories > .jstree-anchor {
+    background: linear-gradient(90deg, #fff3e0 0%, #f5f5f5 100%) !important;
+    border-left: 3px solid #ff9800 !important;
+    position: relative;
+}
+
+.jstree-target-category > .jstree-anchor {
+    background: #4caf50 !important;
+    color: white !important;
+    animation: highlight-pulse 2s ease-in-out;
+}
+
+@keyframes highlight-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+/* Tree container enhancements */
+.tree-wrapper .jstree-anchor {
+    padding: 4px 8px;
+    border-radius: 3px;
+    margin: 1px 0;
+    transition: all 0.2s ease;
+}
+
+.tree-wrapper .jstree-anchor:hover {
+    background: #f0f0f0 !important;
+    transform: translateX(2px);
+}
+
+/* Improved expand/collapse icons */
+.jstree-ocl {
+    width: 20px !important;
+    height: 20px !important;
+}
+</style>

@@ -1,0 +1,89 @@
+<?php
+/**
+ * @var $block \Inpost\VonHalsky\Block\Adminhtml\Orders\View\Events
+ */
+$order = $block->getOrder();
+if (!$order) {
+    return;
+}
+
+$events = $block->getEvents();
+?>
+
+<div class="admin__page-section-item order-events">
+    <div class="admin__page-section-item-title">
+        <span class="title"><?= $block->escapeHtml(__('Order History & Events')) ?></span>
+    </div>
+    <div class="admin__page-section-item-content">
+        <?php if ($block->hasEvents()): ?>
+            <div class="order-events-timeline">
+                <table class="data-table admin__table-secondary order-tables">
+                    <thead>
+                        <tr>
+                            <th class="col-event-type"><?= $block->escapeHtml(__('Event Type')) ?></th>
+                            <th class="col-event-date"><?= $block->escapeHtml(__('Date & Time')) ?></th>
+                            <th class="col-event-id"><?= $block->escapeHtml(__('Event ID')) ?></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($events as $event): ?>
+                            <tr class="event-row">
+                                <td class="col-event-type">
+                                    <?= /* @noEscape */ $block->getEventTypeLabel($event->getOrderEventType()) ?>
+                                </td>
+                                <td class="col-event-date">
+                                    <?= $block->escapeHtml($block->formatEventDate($event->getOccuredAt())) ?>
+                                </td>
+                                <td class="col-event-id">
+                                    <?php if ($event->getInpostOrderEventId()): ?>
+                                        <span class="event-id-monospace">
+                                            <?= $block->escapeHtml($event->getInpostOrderEventId()) ?>
+                                        </span>
+                                    <?php else: ?>
+                                        -
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php else: ?>
+            <div class="message message-notice notice">
+                <div><?= $block->escapeHtml(__('No events recorded for this order yet.')) ?></div>
+            </div>
+        <?php endif; ?>
+    </div>
+</div>
+
+<style>
+    .order-events-timeline .event-id-monospace {
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 11px;
+        color: #666;
+    }
+    .order-events-timeline .event-row:hover {
+        background-color: #f5f5f5;
+    }
+    .order-items-table-wrapper {
+        overflow-x: auto;
+    }
+    .inpost-order-view-container .admin__page-section-item {
+        margin-bottom: 30px;
+    }
+    .inpost-order-view-container .admin__table-secondary th {
+        white-space: nowrap;
+        padding-right: 20px;
+        font-weight: 600;
+    }
+    .inpost-order-view-container .order-tables {
+        width: 100%;
+    }
+    .inpost-order-view-container .order-tables .col-total {
+        text-align: right;
+    }
+    .inpost-order-view-container .order-tables tfoot .label {
+        text-align: right;
+        padding-right: 20px;
+    }
+</style>

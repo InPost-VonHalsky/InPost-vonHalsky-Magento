@@ -1,0 +1,140 @@
+/**
+ * Enhanced Category Tree Styles for InPost Category Mapping
+ */
+
+/* Category tree container */
+.inpost-category-tree {
+    overflow-y: auto;
+}
+
+/* Tree item styles */
+.inpost-category-tree .admin__action-multiselect-tree-item {
+    position: relative;
+    padding-left: 20px;
+}
+
+/* Expanded path highlighting */
+.inpost-category-tree .admin__action-multiselect-tree-item._expanded-path {
+    background-color: #f5f5f5;
+    border-left: 3px solid #007bdb;
+}
+
+.inpost-category-tree .admin__action-multiselect-tree-item._expanded-path > .admin__action-multiselect-tree-item-title {
+    font-weight: 600;
+    color: #333;
+}
+
+/* Selected category highlighting */
+.inpost-category-tree .admin__action-multiselect-tree-item._selected {
+    background-color: #e3f2fd;
+    border-left: 3px solid #2196f3;
+}
+
+.inpost-category-tree .admin__action-multiselect-tree-item._selected > .admin__action-multiselect-tree-item-title {
+    color: #1976d2;
+    font-weight: bold;
+}
+
+/* Tree level indentation */
+.inpost-category-tree .admin__action-multiselect-tree-item[data-level="1"] {
+    padding-left: 20px;
+}
+
+.inpost-category-tree .admin__action-multiselect-tree-item[data-level="2"] {
+    padding-left: 40px;
+}
+
+.inpost-category-tree .admin__action-multiselect-tree-item[data-level="3"] {
+    padding-left: 60px;
+}
+
+.inpost-category-tree .admin__action-multiselect-tree-item[data-level="4"] {
+    padding-left: 80px;
+}
+
+.inpost-category-tree .admin__action-multiselect-tree-item[data-level="5"] {
+    padding-left: 100px;
+}
+
+/* Expand/collapse icons */
+.inpost-category-tree .admin__action-multiselect-tree-item-title::before {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0;
+    height: 0;
+    border-style: solid;
+    transition: transform 0.2s ease;
+}
+
+.inpost-category-tree .admin__action-multiselect-tree-item._collapsed > .admin__action-multiselect-tree-item-title::before {
+    border-left: 6px solid #666;
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+}
+
+.inpost-category-tree .admin__action-multiselect-tree-item._expanded > .admin__action-multiselect-tree-item-title::before {
+    border-top: 6px solid #666;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+}
+
+/* Hover effects */
+.inpost-category-tree .admin__action-multiselect-tree-item-title:hover {
+    background-color: #f8f8f8;
+    cursor: pointer;
+}
+
+/* Checkbox styling */
+.inpost-category-tree .admin__control-checkbox {
+    margin-right: 8px;
+}
+
+/* Loading state */
+.inpost-category-tree._loading {
+    opacity: 0.6;
+    position: relative;
+}
+
+.inpost-category-tree._loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 2px solid #ccc;
+    border-top-color: #007bdb;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Path breadcrumb indication */
+.inpost-category-tree .category-path-indicator {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(to bottom, #007bdb, #4fc3f7);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .inpost-category-tree {
+        max-height: 300px;
+    }
+
+    .inpost-category-tree .admin__action-multiselect-tree-item {
+        padding-left: 15px;
+    }
+}

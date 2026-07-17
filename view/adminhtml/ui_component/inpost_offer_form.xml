@@ -1,0 +1,888 @@
+<?xml version="1.0"?>
+<form xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">inpost_offer_form.inpost_offer_form_data_source</item>
+        </item>
+        <item name="label" xsi:type="string" translate="true">Inpost Offer Form</item>
+        <item name="template" xsi:type="string">templates/form/collapsible</item>
+    </argument>
+    <settings>
+        <namespace>inpost_offer_form</namespace>
+        <dataScope>data.general</dataScope>
+        <deps>
+            <dep>inpost_offer_form.inpost_offer_form_data_source</dep>
+        </deps>
+        <buttons>
+            <button name="back">
+                <url path="*/*/index"/>
+                <class>back</class>
+                <label translate="true">Back</label>
+            </button>
+            <button name="save" class="Inpost\VonHalsky\Block\Adminhtml\Offer\Edit\SaveButton"/>
+            <button name="close" class="Inpost\VonHalsky\Block\Adminhtml\Offer\Edit\CloseButton"/>
+            <button name="reopen" class="Inpost\VonHalsky\Block\Adminhtml\Offer\Edit\ReopenButton"/>
+            <button name="remove" class="Inpost\VonHalsky\Block\Adminhtml\Offer\Edit\RemoveButton"/>
+        </buttons>
+    </settings>
+    <dataSource name="inpost_offer_form_data_source" component="Magento_Ui/js/form/provider">
+        <settings>
+            <submitUrl path="inpost_vonhalsky/offer/save"/>
+        </settings>
+        <dataProvider class="Inpost\VonHalsky\Ui\DataProvider\OfferDataProvider" name="inpost_offer_form_data_source">
+            <settings>
+                <requestFieldName>id</requestFieldName>
+                <primaryFieldName>entity_id</primaryFieldName>
+            </settings>
+        </dataProvider>
+    </dataSource>
+    <fieldset name="general">
+        <settings>
+            <label translate="true">General</label>
+        </settings>
+        <field name="entity_id" sortOrder="0" formElement="hidden">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">entity_id</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Entity ID</label>
+                <dataScope>entity_id</dataScope>
+            </settings>
+        </field>
+        <field name="inpost_offer_id" sortOrder="1" formElement="input">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">inpost_offer_id</item>
+                    <item name="imports" xsi:type="array">
+                        <item name="visible" xsi:type="string">${ $.provider }:data.general.entity_id</item>
+                    </item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>string</dataType>
+                <label translate="true">InPost Offer ID</label>
+                <dataScope>inpost_offer_id</dataScope>
+                <disabled>true</disabled>
+                <notice translate="true">The unique offer ID assigned by InPost after sending. Empty for draft offers.</notice>
+            </settings>
+        </field>
+        <field name="created_at" sortOrder="10" formElement="input">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">created_at</item>
+                    <item name="imports" xsi:type="array">
+                        <item name="visible" xsi:type="string">${ $.provider }:data.general.entity_id</item>
+                    </item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>string</dataType>
+                <label translate="true">Created At</label>
+                <dataScope>created_at</dataScope>
+                <disabled>true</disabled>
+            </settings>
+        </field>
+        <!-- Hidden: updated_at - less useful than created_at, reduces clutter -->
+        <field name="updated_at" sortOrder="20" formElement="input">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">updated_at</item>
+                    <item name="visible" xsi:type="boolean">false</item>
+                    <item name="imports" xsi:type="array">
+                        <item name="visible" xsi:type="string">${ $.provider }:data.general.entity_id</item>
+                    </item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>string</dataType>
+                <label translate="true">Updated At</label>
+                <dataScope>updated_at</dataScope>
+                <disabled>true</disabled>
+            </settings>
+        </field>
+        <field name="status" sortOrder="30" formElement="input">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">status</item>
+                    <!-- Tell Magento to use our custom Knockout template -->
+                    <item name="elementTmpl" xsi:type="string">Inpost_VonHalsky/form/element/status</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>string</dataType>
+                <label translate="true">Status</label>
+                <dataScope>status</dataScope>
+                <disabled>true</disabled>
+            </settings>
+        </field>
+        <field name="is_draft" sortOrder="35" formElement="checkbox">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">is_draft</item>
+                    <item name="default" xsi:type="number">1</item>
+                    <item name="imports" xsi:type="array">
+                        <item name="disabled" xsi:type="string">!${ $.provider }:data.general.entity_id</item>
+                    </item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>boolean</dataType>
+                <label translate="true">Mark as Draft</label>
+                <dataScope>is_draft</dataScope>
+                <notice translate="true">When checked, the offer will be saved as a draft and NOT sent to InPost. Uncheck and save to send the offer to InPost.</notice>
+            </settings>
+            <formElements>
+                <checkbox>
+                    <settings>
+                        <valueMap>
+                            <map name="false" xsi:type="number">0</map>
+                            <map name="true" xsi:type="number">1</map>
+                        </valueMap>
+                        <prefer>toggle</prefer>
+                    </settings>
+                </checkbox>
+            </formElements>
+        </field>
+        <field name="store_organization" sortOrder="50" formElement="select">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">store_organization</item>
+                    <item name="component" xsi:type="string">Inpost_VonHalsky/js/form/element/store-organization-chooser</item>
+                    <item name="storeOrganizationsUrl" xsi:type="url" path="inpost_vonhalsky/product/getStoreOrganizations"/>
+                </item>
+            </argument>
+            <settings>
+                <dataType>string</dataType>
+                <label translate="true">Store &amp; Organization</label>
+                <dataScope>store_organization</dataScope>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+                <notice translate="true">Select the store and InPost organization for this offer. This will be determined based on where the product is enabled.</notice>
+            </settings>
+            <formElements>
+                <select>
+                    <settings>
+                        <caption translate="true">-- Select a product first --</caption>
+                    </settings>
+                </select>
+            </formElements>
+        </field>
+        <field name="inpost_category_id" sortOrder="55" formElement="select">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">inpost_category_id</item>
+                    <item name="component" xsi:type="string">Inpost_VonHalsky/js/form/element/category-selector</item>
+                    <item name="categoryOptionsUrl" xsi:type="url" path="inpost_vonhalsky/offer/getCategoryOptions"/>
+                </item>
+            </argument>
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">InPost Category</label>
+                <dataScope>inpost_category_id</dataScope>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+                <notice translate="true">The InPost marketplace category for this offer. Determines which attributes will be displayed and required for submission. This field is locked after offer creation.</notice>
+            </settings>
+            <formElements>
+                <select>
+                    <settings>
+                        <options class="Inpost\VonHalsky\Ui\Component\Form\Element\InpostCategorySource"/>
+                    </settings>
+                </select>
+            </formElements>
+        </field>
+        <field name="inpost_validation" sortOrder="60" formElement="textarea">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">inpost_validation</item>
+                    <item name="component" xsi:type="string">Inpost_VonHalsky/js/form/element/validation-errors</item>
+                    <item name="elementTmpl" xsi:type="string">Inpost_VonHalsky/form/element/validation-errors</item>
+                    <item name="imports" xsi:type="array">
+                        <item name="visible" xsi:type="string">${ $.provider }:data.general.entity_id</item>
+                        <item name="validationData" xsi:type="string">${ $.provider }:data.general.inpost_validation</item>
+                    </item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>string</dataType>
+                <label translate="true">Validation Status</label>
+                <dataScope>inpost_validation</dataScope>
+                <disabled>true</disabled>
+            </settings>
+            <formElements>
+                <textarea>
+                    <settings>
+                        <rows>10</rows>
+                    </settings>
+                </textarea>
+            </formElements>
+        </field>
+        <field name="inpost_rejection_reasons" sortOrder="61" formElement="textarea">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">inpost_rejection_reasons</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>string</dataType>
+                <label translate="true">Rejection Reasons</label>
+                <dataScope>inpost_rejection_reasons</dataScope>
+                <disabled>true</disabled>
+                <tooltip>
+                    <description translate="true">Reasons provided by InPost when this offer was blocked in the InPost backoffice.</description>
+                </tooltip>
+            </settings>
+            <formElements>
+                <textarea>
+                    <settings>
+                        <rows>5</rows>
+                    </settings>
+                </textarea>
+            </formElements>
+        </field>
+        <field name="product_id" sortOrder="00" formElement="input">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">product_id</item>
+                    <item name="dataType" xsi:type="string">text</item>
+                    <item name="formElement" xsi:type="string">input</item>
+                    <item name="component" xsi:type="string">Inpost_VonHalsky/js/form/element/product-chooser</item>
+                    <item name="elementTmpl" xsi:type="string">Inpost_VonHalsky/form/element/product-chooser</item>
+                    <item name="productDataUrl" xsi:type="url" path="inpost_vonhalsky/product/getData"/>
+                    <item name="muiUrl" xsi:type="url" path="mui/index/render"/>
+                    <item name="checkHintsUrl" xsi:type="url" path="inpost_vonhalsky/product/getHints"/>
+                    <item name="createMappingUrl" xsi:type="url" path="inpost_vonhalsky/product/createMappingFromHint"/>
+                    <item name="exports" xsi:type="array">
+                        <item name="value" xsi:type="string">${ $.provider }:data.product_id</item>
+                    </item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>string</dataType>
+                <label translate="true">Product</label>
+                <dataScope>product_id</dataScope>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+                <notice translate="true">Select a product to create an offer. This is required to proceed.</notice>
+            </settings>
+        </field>
+        <button name="insert_product_listing_modal_button" sortOrder="01" component="Magento_Ui/js/form/components/button">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="buttonClasses" xsi:type="string">open-insert-listing-modal-button</item>
+                    <item name="actions" xsi:type="array">
+                        <item name="0" xsi:type="array">
+                            <item name="targetName" xsi:type="string">${ $.parentName}.insert_product_listing_modal.insert_product_listing_loader</item>
+                            <item name="actionName" xsi:type="string">destroyInserted</item>
+                        </item>
+                        <item name="1" xsi:type="array">
+                            <item name="targetName" xsi:type="string">${ $.parentName}.insert_product_listing_modal</item>
+                            <item name="actionName" xsi:type="string">openModal</item>
+                        </item>
+                        <item name="2" xsi:type="array">
+                            <item name="targetName" xsi:type="string">${ $.parentName}.insert_product_listing_modal.insert_product_listing_loader</item>
+                            <item name="actionName" xsi:type="string">render</item>
+                        </item>
+                    </item>
+                    <item name="imports" xsi:type="array">
+                        <item name="visible" xsi:type="string">!${ $.provider }:data.general.entity_id</item>
+                    </item>
+                </item>
+            </argument>
+            <settings>
+                <title translate="true">Choose product</title>
+            </settings>
+        </button>
+        <modal name="insert_product_listing_modal">
+            <settings>
+                <options>
+                    <option name="title" xsi:type="string">Choose product</option>
+                    <option name="modalClass" xsi:type="string">inpost-product-chooser-modal</option>
+                    <option name="buttons" xsi:type="array">
+                        <item name="0" xsi:type="array">
+                            <item name="text" xsi:type="string">Cancel</item>
+                            <item name="class" xsi:type="string">action-secondary</item>
+                            <item name="actions" xsi:type="array">
+                                <item name="0" xsi:type="array">
+                                    <item name="targetName" xsi:type="string">${ $.name }</item>
+                                    <item name="actionName" xsi:type="string">actionCancel</item>
+                                </item>
+                            </item>
+                        </item>
+                        <item name="1" xsi:type="array">
+                            <item name="text" xsi:type="string" translate="true">Choose Product</item>
+                            <item name="class" xsi:type="string">action-primary</item>
+                            <item name="actions" xsi:type="array">
+                                <item name="0" xsi:type="array">
+                                    <item name="targetName" xsi:type="string">index = insert_product_listing_loader</item>
+                                    <item name="actionName" xsi:type="string">save</item>
+                                </item>
+                            </item>
+                        </item>
+                    </option>
+                </options>
+            </settings>
+            <insertListing name="insert_product_listing_loader" component="Magento_Ui/js/form/components/insert-listing">
+                <settings>
+                    <dataLinks>
+                        <exports>true</exports>
+                        <imports>true</imports>
+                    </dataLinks>
+                    <realTimeLink>true</realTimeLink>
+                    <externalProvider>inpost_offer_product_listing.inpost_offer_product_listing_data_source</externalProvider>
+                    <selectionsProvider>inpost_offer_product_listing.inpost_offer_product_listing.products_columns.ids</selectionsProvider>
+                    <autoRender>true</autoRender>
+                    <dataScope>inpost_offer_product_listing</dataScope>
+                    <ns>inpost_offer_product_listing</ns>
+                    <exports>
+                        <link name="product_id">${ $.externalProvider }:params.product_id</link>
+                    </exports>
+                    <imports>
+                        <link name="product_id">${ $.provider }:data.id</link>
+                    </imports>
+                </settings>
+            </insertListing>
+        </modal>
+    </fieldset>
+    <fieldset name="product_information" sortOrder="10">
+        <argument name="data" xsi:type="array">
+            <item name="config" xsi:type="array">
+                <item name="imports" xsi:type="array">
+                    <item name="visible" xsi:type="string">${ $.provider }:data.general.entity_id</item>
+                </item>
+            </item>
+        </argument>
+        <settings>
+            <label translate="true">Product Information</label>
+            <collapsible>true</collapsible>
+            <opened>true</opened>
+        </settings>
+        <field name="product_name" sortOrder="10" formElement="input">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="imports" xsi:type="array">
+                        <item name="visible" xsi:type="string">${ $.provider }:data.general.entity_id</item>
+                    </item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Product Name</label>
+                <dataScope>product_name</dataScope>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+            </settings>
+        </field>
+        <field name="product_brand" sortOrder="20" formElement="input">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="imports" xsi:type="array">
+                        <item name="visible" xsi:type="string">${ $.provider }:data.general.entity_id</item>
+                    </item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Brand</label>
+                <dataScope>product_brand</dataScope>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+            </settings>
+        </field>
+        <field name="product_model" sortOrder="30" formElement="input">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="imports" xsi:type="array">
+                        <item name="visible" xsi:type="string">${ $.provider }:data.general.entity_id</item>
+                    </item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Model</label>
+                <dataScope>product_model</dataScope>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+            </settings>
+        </field>
+        <field name="product_sku" sortOrder="40" formElement="input">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">SKU</label>
+                <dataScope>product_sku</dataScope>
+                <disabled>true</disabled>
+            </settings>
+        </field>
+        <field name="product_ean" sortOrder="50" formElement="input">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="component" xsi:type="string">Inpost_VonHalsky/js/form/element/ean</item>
+                    <item name="imports" xsi:type="array">
+                        <item name="visible" xsi:type="string">${ $.provider }:data.general.entity_id</item>
+                        <item name="disabled" xsi:type="string">!${ $.provider }:data.general.entity_id</item>
+                    </item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">EAN</label>
+                <dataScope>product_ean</dataScope>
+                <validation>
+                    <rule name="validate-ean-format" xsi:type="boolean">true</rule>
+                </validation>
+                <notice translate="true">Wymagany EAN (8/12/13/14 cyfr z cyfrą kontrolną) LUB uzupełnione pola Marka i Kod producenta — jedno z tych dwóch jest wymagane przed wysłaniem oferty do InPost.</notice>
+            </settings>
+        </field>
+        <field name="product_description" sortOrder="60" formElement="textarea">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="imports" xsi:type="array">
+                        <item name="visible" xsi:type="string">${ $.provider }:data.general.entity_id</item>
+                    </item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Description</label>
+                <dataScope>product_description</dataScope>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+            </settings>
+            <formElements>
+                <textarea>
+                    <settings>
+                        <rows>4</rows>
+                    </settings>
+                </textarea>
+            </formElements>
+        </field>
+
+        <!-- Dimension Fields -->
+        <field name="product_dimension_width" sortOrder="70" formElement="input">
+            <settings>
+                <dataType>number</dataType>
+                <label translate="true">Width (mm)</label>
+                <dataScope>product_dimension_width</dataScope>
+                <notice translate="true">Product width in millimeters. IMPORTANT: All four dimension fields (width, height, length, weight) must be provided together, or leave all empty. Partial dimensions will cause API errors.</notice>
+                <validation>
+                    <rule name="validate-number" xsi:type="boolean">true</rule>
+                    <rule name="validate-zero-or-greater" xsi:type="boolean">true</rule>
+                </validation>
+            </settings>
+        </field>
+        <field name="product_dimension_height" sortOrder="71" formElement="input">
+            <settings>
+                <dataType>number</dataType>
+                <label translate="true">Height (mm)</label>
+                <dataScope>product_dimension_height</dataScope>
+                <notice translate="true">Product height in millimeters. Will be used for InPost parcel size calculation.</notice>
+                <validation>
+                    <rule name="validate-number" xsi:type="boolean">true</rule>
+                    <rule name="validate-zero-or-greater" xsi:type="boolean">true</rule>
+                </validation>
+            </settings>
+        </field>
+        <field name="product_dimension_length" sortOrder="72" formElement="input">
+            <settings>
+                <dataType>number</dataType>
+                <label translate="true">Length (mm)</label>
+                <dataScope>product_dimension_length</dataScope>
+                <notice translate="true">Product length in millimeters. Will be used for InPost parcel size calculation.</notice>
+                <validation>
+                    <rule name="validate-number" xsi:type="boolean">true</rule>
+                    <rule name="validate-zero-or-greater" xsi:type="boolean">true</rule>
+                </validation>
+            </settings>
+        </field>
+        <field name="product_dimension_weight" sortOrder="73" formElement="input">
+            <settings>
+                <dataType>number</dataType>
+                <label translate="true">Weight (grams)</label>
+                <dataScope>product_dimension_weight</dataScope>
+                <notice translate="true">Product weight in grams. IMPORTANT: All four dimension fields must be provided together. Partial dimensions will cause API errors.</notice>
+                <validation>
+                    <rule name="validate-number" xsi:type="boolean">true</rule>
+                    <rule name="validate-zero-or-greater" xsi:type="boolean">true</rule>
+                </validation>
+            </settings>
+        </field>
+        <field name="product_dimension_super_model" sortOrder="74" formElement="input">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Super Model</label>
+                <dataScope>product_dimension_super_model</dataScope>
+                <notice translate="true">Optional: Detailed model designation for InPost marketplace.</notice>
+            </settings>
+        </field>
+        <field name="product_dimension_manufacturer_product_number" sortOrder="75" formElement="input">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Manufacturer Product Number</label>
+                <dataScope>product_dimension_manufacturer_product_number</dataScope>
+                <notice translate="true">Kod produktu producenta. Razem z polem Marka stanowi alternatywę dla EAN jako metoda identyfikacji produktu.</notice>
+            </settings>
+        </field>
+        <!-- Productization (GOKINT-787, Etap 2): open a modal with InPost catalog matches.
+             Visible only in edit mode (this whole fieldset is edit-only). -->
+        <button name="apply_hint_button" sortOrder="5" component="Magento_Ui/js/form/components/button">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="buttonClasses" xsi:type="string">inpost-apply-hint-button</item>
+                    <item name="actions" xsi:type="array">
+                        <item name="0" xsi:type="array">
+                            <item name="targetName" xsi:type="string">${ $.parentName }.apply_hint_modal</item>
+                            <item name="actionName" xsi:type="string">openModal</item>
+                        </item>
+                        <item name="1" xsi:type="array">
+                            <item name="targetName" xsi:type="string">${ $.parentName }.apply_hint_modal.apply_hint_container</item>
+                            <item name="actionName" xsi:type="string">loadHints</item>
+                        </item>
+                    </item>
+                    <item name="imports" xsi:type="array">
+                        <item name="visible" xsi:type="string">${ $.provider }:data.general.entity_id</item>
+                    </item>
+                </item>
+            </argument>
+            <settings>
+                <title translate="true">Pobierz dane z katalogu InPost</title>
+            </settings>
+        </button>
+        <modal name="apply_hint_modal">
+            <settings>
+                <options>
+                    <option name="title" xsi:type="string" translate="true">Dopasowania z katalogu InPost</option>
+                    <option name="modalClass" xsi:type="string">inpost-hint-picker-modal</option>
+                </options>
+            </settings>
+            <container name="apply_hint_container" component="Inpost_VonHalsky/js/form/element/hint-picker">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="getProductHintsUrl" xsi:type="url" path="inpost_vonhalsky/offer/getProductHints"/>
+                        <item name="applyProductHintUrl" xsi:type="url" path="inpost_vonhalsky/offer/applyProductHint"/>
+                        <item name="imports" xsi:type="array">
+                            <item name="offerId" xsi:type="string">${ $.provider }:data.general.entity_id</item>
+                        </item>
+                    </item>
+                </argument>
+            </container>
+        </modal>
+    </fieldset>
+    <fieldset name="policies_shipping" sortOrder="20">
+        <argument name="data" xsi:type="array">
+            <item name="config" xsi:type="array">
+                <item name="imports" xsi:type="array">
+                    <item name="visible" xsi:type="string">${ $.provider }:data.general.entity_id</item>
+                </item>
+            </item>
+        </argument>
+        <settings>
+            <label translate="true">Policies &amp; Shipping</label>
+            <collapsible>true</collapsible>
+            <opened>false</opened>
+        </settings>
+        <field name="return_policy" sortOrder="10" formElement="textarea">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Return Policy</label>
+                <dataScope>return_policy</dataScope>
+                <notice translate="true">Describe your return policy for this offer. Leave empty to use the default from configuration.</notice>
+            </settings>
+            <formElements>
+                <textarea>
+                    <settings>
+                        <rows>3</rows>
+                    </settings>
+                </textarea>
+            </formElements>
+        </field>
+        <field name="complaint_policy" sortOrder="20" formElement="textarea">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Complaint Policy</label>
+                <dataScope>complaint_policy</dataScope>
+                <notice translate="true">Describe your complaint policy for this offer. Leave empty to use the default from configuration.</notice>
+            </settings>
+            <formElements>
+                <textarea>
+                    <settings>
+                        <rows>3</rows>
+                    </settings>
+                </textarea>
+            </formElements>
+        </field>
+        <field name="shipping_time" sortOrder="30" formElement="input">
+            <settings>
+                <dataType>number</dataType>
+                <label translate="true">Shipping Time (days)</label>
+                <dataScope>shipping_time</dataScope>
+                <validation>
+                    <rule name="validate-number" xsi:type="boolean">true</rule>
+                    <rule name="validate-zero-or-greater" xsi:type="boolean">true</rule>
+                </validation>
+                <notice translate="true">Number of days for product shipping. Leave empty to use the default from configuration.</notice>
+            </settings>
+        </field>
+    </fieldset>
+    <fieldset name="gpsr_compliance" sortOrder="25">
+        <argument name="data" xsi:type="array">
+            <item name="config" xsi:type="array">
+                <item name="imports" xsi:type="array">
+                    <item name="visible" xsi:type="string">${ $.provider }:data.general.entity_id</item>
+                </item>
+            </item>
+        </argument>
+        <settings>
+            <label translate="true">GPSR and Manufacturer Details</label>
+            <collapsible>true</collapsible>
+            <opened>false</opened>
+        </settings>
+        <container name="gpsr_info" sortOrder="1">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="component" xsi:type="string">Magento_Ui/js/form/components/html</item>
+                </item>
+            </argument>
+        </container>
+        <fieldset name="gpsr_manufacturer" sortOrder="5">
+            <settings>
+                <label translate="true">Manufacturer Information (Required for EU Compliance)</label>
+                <collapsible>false</collapsible>
+            </settings>
+            <field name="manufacturer_name" sortOrder="10" formElement="input">
+                <settings>
+                    <dataType>text</dataType>
+                    <label translate="true">Manufacturer Name</label>
+                    <dataScope>manufacturer_name</dataScope>
+                    <validation>
+                        <rule name="max_text_length" xsi:type="number">255</rule>
+                    </validation>
+                    <notice translate="true">Legal name of the product manufacturer (required for EU compliance when sending offers).</notice>
+                </settings>
+            </field>
+            <field name="manufacturer_address_street" sortOrder="20" formElement="input">
+                <settings>
+                    <dataType>text</dataType>
+                    <label translate="true">Street Address</label>
+                    <dataScope>manufacturer_address_street</dataScope>
+                    <validation>
+                        <rule name="max_text_length" xsi:type="number">255</rule>
+                    </validation>
+                    <notice translate="true">Manufacturer's street address.</notice>
+                </settings>
+            </field>
+            <field name="manufacturer_address_building_number" sortOrder="30" formElement="input">
+                <settings>
+                    <dataType>text</dataType>
+                    <label translate="true">Building Number</label>
+                    <dataScope>manufacturer_address_building_number</dataScope>
+                    <validation>
+                        <rule name="max_text_length" xsi:type="number">50</rule>
+                    </validation>
+                    <notice translate="true">Building or house number.</notice>
+                </settings>
+            </field>
+            <field name="manufacturer_address_postal_code" sortOrder="40" formElement="input">
+                <settings>
+                    <dataType>text</dataType>
+                    <label translate="true">Postal Code</label>
+                    <dataScope>manufacturer_address_postal_code</dataScope>
+                    <validation>
+                        <rule name="max_text_length" xsi:type="number">20</rule>
+                    </validation>
+                    <notice translate="true">Postal or ZIP code.</notice>
+                </settings>
+            </field>
+            <field name="manufacturer_address_city" sortOrder="50" formElement="input">
+                <settings>
+                    <dataType>text</dataType>
+                    <label translate="true">City</label>
+                    <dataScope>manufacturer_address_city</dataScope>
+                    <validation>
+                        <rule name="max_text_length" xsi:type="number">255</rule>
+                    </validation>
+                    <notice translate="true">City name.</notice>
+                </settings>
+            </field>
+            <field name="manufacturer_address_country_code" sortOrder="60" formElement="input">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="imports" xsi:type="array">
+                            <item name="disabled" xsi:type="string">!${ $.provider }:data.general.entity_id</item>
+                        </item>
+                    </item>
+                </argument>
+                <settings>
+                    <dataType>text</dataType>
+                    <label translate="true">Country Code (ISO 3166-1)</label>
+                    <dataScope>manufacturer_address_country_code</dataScope>
+                    <validation>
+                        <rule name="max_text_length" xsi:type="number">2</rule>
+                        <rule name="min_text_length" xsi:type="number">2</rule>
+                        <rule name="validate-alpha" xsi:type="boolean">true</rule>
+                    </validation>
+                    <notice translate="true">Required in edit mode. ISO 3166-1 alpha-2 format: 2 letters, uppercase (e.g., PL, US, DE, FR, GB). System will auto-convert to uppercase.</notice>
+                </settings>
+            </field>
+            <field name="manufacturer_email" sortOrder="70" formElement="input">
+                <settings>
+                    <dataType>text</dataType>
+                    <label translate="true">Email</label>
+                    <dataScope>manufacturer_email</dataScope>
+                    <validation>
+                        <rule name="validate-email" xsi:type="boolean">true</rule>
+                        <rule name="max_text_length" xsi:type="number">255</rule>
+                    </validation>
+                    <notice translate="true">Manufacturer's contact email address.</notice>
+                </settings>
+            </field>
+            <field name="manufacturer_phone" sortOrder="80" formElement="input">
+                <settings>
+                    <dataType>text</dataType>
+                    <label translate="true">Phone Number</label>
+                    <dataScope>manufacturer_phone</dataScope>
+                    <validation>
+                        <rule name="max_text_length" xsi:type="number">50</rule>
+                        <rule name="validate-international-phone" xsi:type="boolean">true</rule>
+                    </validation>
+                    <notice translate="true">Manufacturer's contact phone number in international format (e.g., +48123456789). Must start with + followed by 3-15 digits.</notice>
+                </settings>
+            </field>
+            <field name="manufacturer_website" sortOrder="90" formElement="input">
+                <settings>
+                    <dataType>text</dataType>
+                    <label translate="true">Website</label>
+                    <dataScope>manufacturer_website</dataScope>
+                    <validation>
+                        <rule name="validate-url" xsi:type="boolean">true</rule>
+                        <rule name="max_text_length" xsi:type="number">255</rule>
+                    </validation>
+                    <notice translate="true">Manufacturer's website URL.</notice>
+                </settings>
+            </field>
+        </fieldset>
+        <field name="gpsr_batch_number" sortOrder="10" formElement="input">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Batch Number</label>
+                <dataScope>gpsr.batch_number</dataScope>
+                <notice translate="true">Optional: Production batch number for product traceability (max 500 characters).</notice>
+                <validation>
+                    <rule name="max_text_length" xsi:type="number">500</rule>
+                </validation>
+            </settings>
+        </field>
+        <field name="gpsr_ce_marking" sortOrder="20" formElement="select">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">CE Marking</label>
+                <dataScope>gpsr.ce_marking</dataScope>
+                <notice translate="true">Select if this product has CE marking certification.</notice>
+            </settings>
+            <formElements>
+                <select>
+                    <settings>
+                        <options>
+                            <option name="0" xsi:type="array">
+                                <item name="value" xsi:type="number">0</item>
+                                <item name="label" xsi:type="string" translate="true">No</item>
+                            </option>
+                            <option name="1" xsi:type="array">
+                                <item name="value" xsi:type="number">1</item>
+                                <item name="label" xsi:type="string" translate="true">Yes</item>
+                            </option>
+                        </options>
+                    </settings>
+                </select>
+            </formElements>
+        </field>
+        <field name="gpsr_safety_information" sortOrder="30" formElement="textarea">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Safety Information</label>
+                <dataScope>gpsr.safety_information</dataScope>
+                <notice translate="true">Optional: Important safety information, warnings, or usage instructions for the product.</notice>
+            </settings>
+            <formElements>
+                <textarea>
+                    <settings>
+                        <rows>4</rows>
+                    </settings>
+                </textarea>
+            </formElements>
+        </field>
+        <field name="does_not_require_info" sortOrder="40" formElement="select">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Does Not Require GPSR Information</label>
+                <dataScope>gpsr.does_not_require_info</dataScope>
+                <notice translate="true">Select if this product does not require GPSR compliance information (e.g., antiques, second-hand items introduced before Dec 13, 2024).</notice>
+            </settings>
+            <formElements>
+                <select>
+                    <settings>
+                        <options>
+                            <option name="0" xsi:type="array">
+                                <item name="value" xsi:type="number">0</item>
+                                <item name="label" xsi:type="string" translate="true">No</item>
+                            </option>
+                            <option name="1" xsi:type="array">
+                                <item name="value" xsi:type="number">1</item>
+                                <item name="label" xsi:type="string" translate="true">Yes</item>
+                            </option>
+                        </options>
+                    </settings>
+                </select>
+            </formElements>
+        </field>
+    </fieldset>
+    <fieldset name="events" sortOrder="30">
+        <argument name="data" xsi:type="array">
+            <item name="config" xsi:type="array">
+                <item name="imports" xsi:type="array">
+                    <item name="visible" xsi:type="string">${ $.provider }:data.general.entity_id</item>
+                </item>
+            </item>
+        </argument>
+        <settings>
+            <label translate="true">Events</label>
+            <collapsible>true</collapsible>
+            <opened>false</opened>
+        </settings>
+        <insertListing name="inpost_offer_events_listing" component="Magento_Ui/js/form/components/insert-listing">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="imports" xsi:type="array">
+                        <item name="visible" xsi:type="string">${ $.provider }:data.general.entity_id</item>
+                    </item>
+                </item>
+            </argument>
+            <settings>
+                <dataLinks>
+                    <exports>false</exports>
+                    <imports>true</imports>
+                </dataLinks>
+                <externalProvider>inpost_offer_events_listing.inpost_offer_events_listing_data_source</externalProvider>
+                <autoRender>true</autoRender>
+                <dataScope>inpost_offer_events_listing</dataScope>
+                <ns>inpost_offer_events_listing</ns>
+                <exports>
+                    <link name="inpost_offer_id">${ $.externalProvider }:params.inpost_offer_id</link>
+                </exports>
+                <imports>
+                    <link name="inpost_offer_id">${ $.provider }:data.general.inpost_offer_id</link>
+                </imports>
+            </settings>
+        </insertListing>
+    </fieldset>
+</form>

@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
+    <group id="default">
+        <job name="inpost_vonhalsky_sync_categories" instance="Inpost\VonHalsky\Cron\SyncCategories" method="execute">
+            <config_path>inpost_vonhalsky/cron_settings/sync_categories_schedule</config_path>
+        </job>
+        <job name="inpost_vonhalsky_sync_events" instance="Inpost\VonHalsky\Cron\SyncEvents" method="execute">
+            <config_path>inpost_vonhalsky/cron_settings/sync_events_schedule</config_path>
+        </job>
+<job name="inpost_vonhalsky_sync_orders" instance="Inpost\VonHalsky\Cron\SyncOrders" method="execute">
+            <config_path>inpost_vonhalsky/cron_settings/sync_orders_schedule</config_path>
+        </job>
+        <job name="inpost_vonhalsky_sync_updated_offers" instance="Inpost\VonHalsky\Cron\SyncUpdatedOffers" method="execute">
+            <config_path>inpost_vonhalsky/cron_settings/sync_updated_offers_schedule</config_path>
+        </job>
+        <job name="inpost_vonhalsky_sync_pending_commands" instance="Inpost\VonHalsky\Cron\SyncPendingCommands" method="execute">
+            <config_path>inpost_vonhalsky/cron_settings/sync_pending_commands_schedule</config_path>
+        </job>
+    </group>
+</config>

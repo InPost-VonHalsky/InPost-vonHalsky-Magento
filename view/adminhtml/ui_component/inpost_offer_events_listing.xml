@@ -1,0 +1,61 @@
+<?xml version="1.0"?>
+<listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">inpost_offer_events_listing.inpost_offer_events_listing_data_source</item>
+            <item name="deps" xsi:type="string">inpost_offer_events_listing.inpost_offer_events_listing_data_source</item>
+        </item>
+    </argument>
+    <settings>
+        <spinner>inpost_offer_events_columns</spinner>
+        <deps>
+            <dep>inpost_offer_events_listing.inpost_offer_events_listing_data_source</dep>
+        </deps>
+    </settings>
+    <dataSource name="inpost_offer_events_listing_data_source" component="Magento_Ui/js/grid/provider">
+        <settings>
+            <storageConfig>
+                <param name="indexField" xsi:type="string">entity_id</param>
+            </storageConfig>
+            <updateUrl path="mui/index/render"/>
+        </settings>
+        <dataProvider class="Inpost\VonHalsky\Ui\DataProvider\OfferEventDataProvider" name="inpost_offer_events_listing_data_source">
+            <settings>
+                <requestFieldName>entity_id</requestFieldName>
+                <primaryFieldName>entity_id</primaryFieldName>
+            </settings>
+        </dataProvider>
+    </dataSource>
+
+    <listingToolbar name="listing_top">
+        <bookmark name="bookmarks"/>
+        <columnsControls name="columns_controls"/>
+        <filterSearch name="fulltext"/>
+        <filters name="listing_filters"/>
+        <paging name="listing_paging"/>
+    </listingToolbar>
+    
+    <columns name="inpost_offer_events_columns">
+        <column name="offer_event_type">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Offer Event Type</label>
+            </settings>
+        </column>
+        <column name="occured_at" class="Magento\Ui\Component\Listing\Columns\Date" component="Magento_Ui/js/grid/columns/date">
+            <settings>
+                <filter>dateRange</filter>
+                <dataType>date</dataType>
+                <label translate="true">Occurred At</label>
+                <sorting>desc</sorting>
+            </settings>
+        </column>
+        <column name="inpost_offer_id">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">InPost Offer ID</label>
+            </settings>
+        </column>
+    </columns>
+</listing>

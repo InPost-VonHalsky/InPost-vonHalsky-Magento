@@ -1,0 +1,47 @@
+<div class="inpost-hint-picker">
+    <!-- ko if: errorMessage -->
+    <div class="message message-error" data-bind="text: errorMessage"></div>
+    <!-- /ko -->
+
+    <!-- ko if: isLoading -->
+    <div class="inpost-hint-picker__loading" data-bind="i18n: 'Szukam w katalogu InPost...'"></div>
+    <!-- /ko -->
+
+    <!-- ko ifnot: isLoading -->
+        <!-- ko if: hints().length > 0 -->
+        <table class="data-grid inpost-hint-picker__table">
+            <thead>
+                <tr>
+                    <th data-bind="i18n: 'Nazwa'"></th>
+                    <th data-bind="i18n: 'Marka'"></th>
+                    <th data-bind="i18n: 'Model'"></th>
+                    <th data-bind="i18n: 'EAN'"></th>
+                    <th data-bind="i18n: 'Kategoria'"></th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody data-bind="foreach: hints">
+                <tr>
+                    <td data-bind="text: name"></td>
+                    <td data-bind="text: brand"></td>
+                    <td data-bind="text: model"></td>
+                    <td data-bind="text: ean"></td>
+                    <td data-bind="text: category_label"></td>
+                    <td>
+                        <button type="button" class="action-secondary"
+                                data-bind="click: function () { return $parent.applyHint($data); },
+                                           enable: !$parent.isApplying()">
+                            <span data-bind="i18n: 'Użyj'"></span>
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <!-- /ko -->
+
+        <!-- ko if: hasSearched() && hints().length === 0 && !errorMessage() -->
+        <div class="inpost-hint-picker__empty"
+             data-bind="i18n: 'Brak dopasowań w katalogu InPost dla tego produktu.'"></div>
+        <!-- /ko -->
+    <!-- /ko -->
+</div>

@@ -1,0 +1,20 @@
+<!--
+/**
+ * Custom template for InPost Actions column.
+ * Orders are created in Magento automatically during sync, so the only action is View.
+ */
+-->
+<!-- ko if: $row().inpost_order_id -->
+    <!-- ko if: $row().show_view_button -->
+    <div class="inpost-view-button" style="text-align: center; padding: 6px;">
+        <button type="button"
+                class="inpost-action-btn inpost-view-btn"
+                style="background-color: #1979c3 !important; color: white !important; border: 1px solid #1979c3 !important; padding: 6px 12px; font-size: 12px; border-radius: 3px; cursor: pointer; text-align: center; width: 80px; font-weight: 500; margin: 0;"
+                data-bind="click: function() {
+                    window.location.href = $row().view_url;
+                }">
+            View
+        </button>
+    </div>
+    <!-- /ko -->
+<!-- /ko -->

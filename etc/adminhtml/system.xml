@@ -1,0 +1,494 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <tab id="inpost" translate="label" sortOrder="200">
+            <label>InPost</label>
+        </tab>
+        <section id="inpost_vonhalsky" translate="label" type="text" sortOrder="100" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>VonHalsky Configuration</label>
+            <tab>inpost</tab>
+            <resource>Inpost_VonHalsky::config</resource>
+            <group id="api_settings" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>API Settings</label>
+                <field id="organization_id" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Organization ID</label>
+                    <comment>Select organization from VonHalsky. Can be configured per store view. The same organization can be used across multiple store views. Select "No Organization" to disable VonHalsky for this store view.</comment>
+                    <source_model>Inpost\VonHalsky\Model\Config\Source\Organizations</source_model>
+                </field>
+                <field id="refresh_organizations" translate="label" sortOrder="15" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Refresh Organizations</label>
+                    <frontend_model>Inpost\VonHalsky\Block\Adminhtml\System\Config\RefreshOrganizationsButton</frontend_model>
+                    <comment>Click to refresh the organizations list from InPost API</comment>
+                </field>
+                <field id="client_id" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Client ID</label>
+                    <comment>Client ID for API authentication</comment>
+                    <validate>required-entry</validate>
+                </field>
+                <field id="client_secret" translate="label" type="obscure" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Client Secret</label>
+                    <comment>Client Secret for API authentication</comment>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <validate>required-entry</validate>
+                </field>
+                <field id="api_url" translate="label" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>API URL</label>
+                    <comment>InPost API URL</comment>
+                    <validate>required-entry validate-url</validate>
+                </field>
+                <field id="authorization_service_url" translate="label" type="text" sortOrder="45" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Authorization Service URL</label>
+                    <comment>InPost OAuth2 authorization service URL</comment>
+                    <validate>required-entry validate-url</validate>
+                </field>
+                <field id="user_organizations_endpoint" translate="label" type="text" sortOrder="47" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>User Organizations Endpoint</label>
+                    <comment>InPost user organizations API endpoint</comment>
+                    <validate>required-entry validate-url</validate>
+                </field>
+                <field id="admin_account" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Admin Account</label>
+                    <comment>Admin account email for integration</comment>
+                    <validate>required-entry validate-email</validate>
+                </field>
+                <field id="connect_button" translate="label" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Connection</label>
+                    <frontend_model>Inpost\VonHalsky\Block\Adminhtml\System\Config\ConnectButton</frontend_model>
+                    <comment>Click to connect to VonHalsky API</comment>
+                </field>
+                <field id="test_connection" translate="label" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Test Connection</label>
+                    <frontend_model>Inpost\VonHalsky\Block\Adminhtml\System\Config\TestConnectionButton</frontend_model>
+                    <comment>Test if the connection to VonHalsky is working</comment>
+                </field>
+            </group>
+
+            <group id="email_settings" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Email Settings</label>
+                <field id="disable_emails" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Disable InPost Order Emails</label>
+                    <comment>When enabled, selected email types will not be sent for orders created through InPost integration.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <config_path>inpost_vonhalsky/email_settings/disable_emails</config_path>
+                </field>
+                <field id="email_types" translate="label comment" type="multiselect" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Email Types to Block</label>
+                    <comment>Select which types of emails should be blocked for InPost orders. If none selected, all emails will be blocked when the feature is enabled.</comment>
+                    <source_model>Inpost\VonHalsky\Model\Config\Source\EmailTypes</source_model>
+                    <config_path>inpost_vonhalsky/email_settings/email_types</config_path>
+                    <depends>
+                        <field id="disable_emails">1</field>
+                    </depends>
+                </field>
+            </group>
+
+            <group id="delivery_mapping" translate="label" type="text" sortOrder="22" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Delivery Method Mapping</label>
+                <comment><![CDATA[Map the marketplace delivery type returned by InPost to a Magento shipping method used when a marketplace order is accepted. When the <strong>Smartmage_Inpost</strong> module is installed, its InPost carriers (Paczkomat / Courier) appear in the lists below. Otherwise pick any enabled native method (e.g. Flat Rate).]]></comment>
+
+                <field id="delivery_method_apm" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Shipping Method for APM (Parcel Locker)</label>
+                    <comment>Used for marketplace orders delivered to an InPost Paczkomat. Choose a Smartmage "inpostlocker_*" method to enable automatic ShipX shipment creation.</comment>
+                    <source_model>Inpost\VonHalsky\Model\Config\Source\ShippingMethods</source_model>
+                    <config_path>inpost_vonhalsky/delivery_mapping/delivery_method_apm</config_path>
+                </field>
+
+                <field id="delivery_method_courier" translate="label comment" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Shipping Method for Courier</label>
+                    <comment>Used for marketplace orders delivered by courier. Choose a Smartmage "inpostcourier_*" method to enable automatic ShipX shipment creation.</comment>
+                    <source_model>Inpost\VonHalsky\Model\Config\Source\ShippingMethods</source_model>
+                    <config_path>inpost_vonhalsky/delivery_mapping/delivery_method_courier</config_path>
+                </field>
+
+                <field id="delivery_method_default" translate="label comment" type="select" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Fallback Shipping Method</label>
+                    <comment>Used when the delivery type is unknown or no specific mapping is set. Defaults to Flat Rate.</comment>
+                    <source_model>Inpost\VonHalsky\Model\Config\Source\ShippingMethods</source_model>
+                    <config_path>inpost_vonhalsky/delivery_mapping/delivery_method_default</config_path>
+                </field>
+
+                <field id="auto_create_shipment" translate="label comment" type="select" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Auto-create InPost Shipment (ShipX)</label>
+                    <comment>When enabled and the mapped method is an InPost carrier, a ShipX shipment is generated automatically right after a marketplace order is accepted. Requires the Smartmage_Inpost module.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <config_path>inpost_vonhalsky/delivery_mapping/auto_create_shipment</config_path>
+                </field>
+            </group>
+
+            <group id="cron_settings" translate="label" type="text" sortOrder="25" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Cron Settings</label>
+
+                <field id="sync_categories_enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable Sync Categories</label>
+                    <comment>Enable or disable the categories synchronization cron job</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <config_path>inpost_vonhalsky/cron_settings/sync_categories_enabled</config_path>
+                </field>
+
+                <field id="sync_categories_schedule" translate="label comment" type="text" sortOrder="11" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Sync Categories Schedule</label>
+                    <comment>Cron expression for synchronizing categories from InPost API. Default: 0 2 * * * (daily at 2 AM)</comment>
+                    <validate>validate-cron-expression</validate>
+                    <backend_model>Inpost\VonHalsky\Model\Config\Backend\CronExpression</backend_model>
+                    <config_path>inpost_vonhalsky/cron_settings/sync_categories_schedule</config_path>
+                    <depends>
+                        <field id="sync_categories_enabled">1</field>
+                    </depends>
+                </field>
+
+                <field id="sync_categories_limit" translate="label comment" type="text" sortOrder="12" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Sync Categories Limit</label>
+                    <comment>Maximum number of categories to process in a single cron run. Default: 100</comment>
+                    <validate>validate-number validate-greater-than-zero</validate>
+                    <config_path>inpost_vonhalsky/cron_settings/sync_categories_limit</config_path>
+                    <depends>
+                        <field id="sync_categories_enabled">1</field>
+                    </depends>
+                </field>
+
+                <field id="sync_events_enabled" translate="label comment" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable Sync Events</label>
+                    <comment>Enable or disable the events synchronization cron job</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <config_path>inpost_vonhalsky/cron_settings/sync_events_enabled</config_path>
+                </field>
+
+                <field id="sync_events_schedule" translate="label comment" type="text" sortOrder="21" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Sync Events Schedule</label>
+                    <comment>Cron expression for synchronizing events from InPost API. Default: */15 * * * * (every 15 minutes)</comment>
+                    <validate>validate-cron-expression</validate>
+                    <backend_model>Inpost\VonHalsky\Model\Config\Backend\CronExpression</backend_model>
+                    <config_path>inpost_vonhalsky/cron_settings/sync_events_schedule</config_path>
+                    <depends>
+                        <field id="sync_events_enabled">1</field>
+                    </depends>
+                </field>
+
+                <field id="sync_orders_enabled" translate="label comment" type="select" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable Sync Orders</label>
+                    <comment>Enable or disable the orders synchronization cron job</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <config_path>inpost_vonhalsky/cron_settings/sync_orders_enabled</config_path>
+                </field>
+
+                <field id="sync_orders_schedule" translate="label comment" type="text" sortOrder="41" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Sync Orders Schedule</label>
+                    <comment>Cron expression for synchronizing orders from InPost API. Default: */10 * * * * (every 10 minutes)</comment>
+                    <validate>validate-cron-expression</validate>
+                    <backend_model>Inpost\VonHalsky\Model\Config\Backend\CronExpression</backend_model>
+                    <config_path>inpost_vonhalsky/cron_settings/sync_orders_schedule</config_path>
+                    <depends>
+                        <field id="sync_orders_enabled">1</field>
+                    </depends>
+                </field>
+
+                <field id="sync_orders_limit" translate="label comment" type="text" sortOrder="42" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Sync Orders Limit</label>
+                    <comment>Maximum number of orders to process in a single cron run. Default: 100</comment>
+                    <validate>validate-number validate-greater-than-zero</validate>
+                    <config_path>inpost_vonhalsky/cron_settings/sync_orders_limit</config_path>
+                    <depends>
+                        <field id="sync_orders_enabled">1</field>
+                    </depends>
+                </field>
+
+                <field id="sync_updated_offers_enabled" translate="label comment" type="select" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable Sync Updated Offers</label>
+                    <comment>Enable or disable the updated offers synchronization cron job</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <config_path>inpost_vonhalsky/cron_settings/sync_updated_offers_enabled</config_path>
+                </field>
+
+                <field id="sync_updated_offers_schedule" translate="label comment" type="text" sortOrder="51" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Sync Updated Offers Schedule</label>
+                    <comment>Cron expression for synchronizing updated offers from InPost API. Default: */5 * * * * (every 5 minutes)</comment>
+                    <validate>validate-cron-expression</validate>
+                    <backend_model>Inpost\VonHalsky\Model\Config\Backend\CronExpression</backend_model>
+                    <config_path>inpost_vonhalsky/cron_settings/sync_updated_offers_schedule</config_path>
+                    <depends>
+                        <field id="sync_updated_offers_enabled">1</field>
+                    </depends>
+                </field>
+
+                <field id="sync_updated_offers_limit" translate="label comment" type="text" sortOrder="52" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Sync Updated Offers Limit</label>
+                    <comment>Maximum number of updated offers to process in a single cron run. Default: 150</comment>
+                    <validate>validate-number validate-greater-than-zero</validate>
+                    <config_path>inpost_vonhalsky/cron_settings/sync_updated_offers_limit</config_path>
+                    <depends>
+                        <field id="sync_updated_offers_enabled">1</field>
+                    </depends>
+                </field>
+
+                <field id="sync_pending_commands_enabled" translate="label comment" type="select" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable Sync Pending Commands</label>
+                    <comment>Enable or disable polling of asynchronous create-offer command statuses</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <config_path>inpost_vonhalsky/cron_settings/sync_pending_commands_enabled</config_path>
+                </field>
+
+                <field id="sync_pending_commands_schedule" translate="label comment" type="text" sortOrder="61" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Sync Pending Commands Schedule</label>
+                    <comment>Cron expression for polling create-offer command statuses. Default: */3 * * * * (every 3 minutes)</comment>
+                    <validate>validate-cron-expression</validate>
+                    <backend_model>Inpost\VonHalsky\Model\Config\Backend\CronExpression</backend_model>
+                    <config_path>inpost_vonhalsky/cron_settings/sync_pending_commands_schedule</config_path>
+                    <depends>
+                        <field id="sync_pending_commands_enabled">1</field>
+                    </depends>
+                </field>
+
+                <field id="sync_pending_commands_limit" translate="label comment" type="text" sortOrder="62" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Sync Pending Commands Limit</label>
+                    <comment>Maximum number of pending commands to poll in a single cron run. Default: 50</comment>
+                    <validate>validate-number validate-greater-than-zero</validate>
+                    <config_path>inpost_vonhalsky/cron_settings/sync_pending_commands_limit</config_path>
+                    <depends>
+                        <field id="sync_pending_commands_enabled">1</field>
+                    </depends>
+                </field>
+
+                <field id="create_command_max_retries" translate="label comment" type="text" sortOrder="63" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Create Command Max Retries</label>
+                    <comment>How many times to automatically re-submit a create after a command FAILURE before flagging the offer for manual intervention. Default: 3</comment>
+                    <validate>validate-number validate-zero-or-greater</validate>
+                    <config_path>inpost_vonhalsky/cron_settings/create_command_max_retries</config_path>
+                    <depends>
+                        <field id="sync_pending_commands_enabled">1</field>
+                    </depends>
+                </field>
+
+                <field id="cron_info" translate="label" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Cron Expression Help</label>
+                    <frontend_model>Inpost\VonHalsky\Block\Adminhtml\System\Config\CronInfo</frontend_model>
+                    <comment>Information about cron expression format and examples</comment>
+                </field>
+
+            </group>
+
+            <group id="debug_settings" translate="label" type="text" sortOrder="26" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Debug Settings</label>
+                <field id="extended_logs" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Extended Logs</label>
+                    <comment><![CDATA[Enable detailed API logging to <strong>var/log/inpost_debug.log</strong>. WARNING: May log sensitive data (prices, stock, product details). Enable only for debugging.]]></comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <config_path>inpost_vonhalsky/debug_settings/extended_logs</config_path>
+                </field>
+            </group>
+        </section>
+
+        <!-- New Offer Defaults Section -->
+        <section id="inpost_offer_defaults" translate="label" type="text" sortOrder="110" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>Offer Defaults</label>
+            <tab>inpost</tab>
+            <resource>Inpost_VonHalsky::config</resource>
+            
+            <!-- Product Information Group -->
+            <group id="product_information" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Product Information</label>
+                <comment>Configure which product attributes should be used to populate offer fields. These attribute values will be used as defaults when creating new offers.</comment>
+                
+                <field id="productization_enabled" translate="label comment" type="select" sortOrder="5" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable Productization (auto-prefill from InPost catalog)</label>
+                    <comment><![CDATA[When enabled, InPost <strong>/hints</strong> API is called during offer creation to automatically prefill product fields (name, brand, model, description, dimensions) from the InPost product catalog. Requires a valid EAN mapping below. Disable to skip catalog lookups and rely solely on Magento attribute mappings.]]></comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <config_path>inpost_offer_defaults/product_information/productization_enabled</config_path>
+                </field>
+
+                <field id="hint_attribute_name_fallback_enabled" translate="label comment" type="select" sortOrder="6" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Match hint attributes by name (fallback)</label>
+                    <comment><![CDATA[Controls how InPost <strong>/hints</strong> category attribute values are matched to your category's attributes when auto-filling an offer.<br/><br/><strong>Always</strong> the match is first attempted by attribute <strong>ID</strong> (the most reliable). The /hints endpoint, however, often returns attribute IDs from an older/different catalog space than the one your category links to, so the ID match misses.<br/><br/>When this fallback is <strong>enabled</strong>, unmatched attributes are then matched by their normalized <strong>name</strong> (e.g. "Kolor", "Rodzaj") so the values still get filled in. When <strong>disabled</strong>, only exact ID matches are applied and attributes returned under a different ID are skipped (safer if you ever observe a wrong attribute being filled due to a name collision). Recommended: <strong>Yes</strong>.]]></comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <config_path>inpost_offer_defaults/product_information/hint_attribute_name_fallback_enabled</config_path>
+                    <depends>
+                        <field id="productization_enabled">1</field>
+                    </depends>
+                </field>
+
+                <field id="attribute_mapping_name" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Product Name Attribute</label>
+                    <comment>Magento product attribute to use for offer name</comment>
+                    <source_model>Inpost\VonHalsky\Model\Config\Source\ProductAttributes</source_model>
+                    <config_path>inpost_offer_defaults/product_information/attribute_mapping_name</config_path>
+                </field>
+                <field id="attribute_mapping_brand" translate="label" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Product Brand Attribute</label>
+                    <comment>Magento product attribute to use for offer brand</comment>
+                    <source_model>Inpost\VonHalsky\Model\Config\Source\ProductAttributes</source_model>
+                    <config_path>inpost_offer_defaults/product_information/attribute_mapping_brand</config_path>
+                </field>
+                <field id="attribute_mapping_description" translate="label" type="select" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Product Description Attribute</label>
+                    <comment>Magento product attribute to use for offer description</comment>
+                    <source_model>Inpost\VonHalsky\Model\Config\Source\ProductAttributes</source_model>
+                    <config_path>inpost_offer_defaults/product_information/attribute_mapping_description</config_path>
+                </field>
+                <field id="attribute_mapping_model" translate="label" type="select" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Product Model Attribute</label>
+                    <comment>Magento product attribute to use for offer model</comment>
+                    <source_model>Inpost\VonHalsky\Model\Config\Source\ProductAttributes</source_model>
+                    <config_path>inpost_offer_defaults/product_information/attribute_mapping_model</config_path>
+                </field>
+                <field id="attribute_mapping_sku" translate="label" type="select" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Product SKU Attribute</label>
+                    <comment>Magento product attribute to use for offer SKU</comment>
+                    <source_model>Inpost\VonHalsky\Model\Config\Source\ProductAttributes</source_model>
+                    <config_path>inpost_offer_defaults/product_information/attribute_mapping_sku</config_path>
+                </field>
+                <field id="attribute_mapping_ean" translate="label" type="select" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Product EAN Attribute</label>
+                    <comment><![CDATA[Magento product attribute to use for offer EAN. <strong>This value is also used to search the InPost product catalog (/hints) when productization is enabled</strong> — the EAN is sent to the catalog API to retrieve product data for auto-prefill. Values must be numeric only; non-numeric values (e.g. alphanumeric SKUs) are ignored and the catalog lookup is skipped.]]></comment>
+                    <source_model>Inpost\VonHalsky\Model\Config\Source\ProductAttributes</source_model>
+                    <config_path>inpost_offer_defaults/product_information/attribute_mapping_ean</config_path>
+                </field>
+                <field id="attribute_mapping_width" translate="label" type="select" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Product Width Attribute (mm)</label>
+                    <comment>Magento product attribute to use for offer width in millimeters</comment>
+                    <source_model>Inpost\VonHalsky\Model\Config\Source\ProductAttributes</source_model>
+                    <config_path>inpost_offer_defaults/product_information/attribute_mapping_width</config_path>
+                </field>
+                <field id="attribute_mapping_height" translate="label" type="select" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Product Height Attribute (mm)</label>
+                    <comment>Magento product attribute to use for offer height in millimeters</comment>
+                    <source_model>Inpost\VonHalsky\Model\Config\Source\ProductAttributes</source_model>
+                    <config_path>inpost_offer_defaults/product_information/attribute_mapping_height</config_path>
+                </field>
+                <field id="attribute_mapping_length" translate="label" type="select" sortOrder="90" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Product Length Attribute (mm)</label>
+                    <comment>Magento product attribute to use for offer length in millimeters</comment>
+                    <source_model>Inpost\VonHalsky\Model\Config\Source\ProductAttributes</source_model>
+                    <config_path>inpost_offer_defaults/product_information/attribute_mapping_length</config_path>
+                </field>
+                <field id="attribute_mapping_weight" translate="label" type="select" sortOrder="100" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Product Weight Attribute (grams)</label>
+                    <comment>Magento product attribute to use for offer weight in grams</comment>
+                    <source_model>Inpost\VonHalsky\Model\Config\Source\ProductAttributes</source_model>
+                    <config_path>inpost_offer_defaults/product_information/attribute_mapping_weight</config_path>
+                </field>
+                <field id="attribute_mapping_super_model" translate="label" type="select" sortOrder="110" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Product Super Model Attribute</label>
+                    <comment>Magento product attribute to use for detailed model designation</comment>
+                    <source_model>Inpost\VonHalsky\Model\Config\Source\ProductAttributes</source_model>
+                    <config_path>inpost_offer_defaults/product_information/attribute_mapping_super_model</config_path>
+                </field>
+                <field id="attribute_mapping_manufacturer_product_number" translate="label" type="select" sortOrder="120" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Manufacturer Product Number Attribute</label>
+                    <comment>Magento product attribute to use for manufacturer's product number/code</comment>
+                    <source_model>Inpost\VonHalsky\Model\Config\Source\ProductAttributes</source_model>
+                    <config_path>inpost_offer_defaults/product_information/attribute_mapping_manufacturer_product_number</config_path>
+                </field>
+            </group>
+            
+            <!-- Policies & Shipping Group -->
+            <group id="policies_shipping" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Policies &amp; Shipping</label>
+                <comment>Configure default values for policies and shipping. These will be used when creating new offers if no specific value is provided.</comment>
+                
+                <field id="default_return_policy" translate="label" type="textarea" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Default Post Sale Return Policy</label>
+                    <comment>Used when the offer does not provide a return policy.</comment>
+                    <config_path>inpost_offer_defaults/policies_shipping/default_return_policy</config_path>
+                </field>
+                <field id="default_complaint_policy" translate="label" type="textarea" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Default Post Sale Complaint Policy</label>
+                    <comment>Used when the offer does not provide a complaint policy.</comment>
+                    <config_path>inpost_offer_defaults/policies_shipping/default_complaint_policy</config_path>
+                </field>
+                <field id="default_shipping_time" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Default Shipping Time (days)</label>
+                    <comment>Default number of days for product shipping. Used when creating new offers.</comment>
+                    <validate>validate-number validate-zero-or-greater</validate>
+                    <config_path>inpost_offer_defaults/policies_shipping/default_shipping_time</config_path>
+                </field>
+            </group>
+            
+            <!-- GPSR and Manufacturer Details Group -->
+            <group id="gpsr_manufacturer" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>GPSR and Manufacturer Details</label>
+                <comment>Configure default manufacturer and GPSR compliance information. These will be used when creating new offers if no specific values are provided.</comment>
+                
+                <!-- Manufacturer Information -->
+                <field id="default_manufacturer_name" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Default Manufacturer Name</label>
+                    <comment>Legal name of the product manufacturer (required for EU compliance when sending offers).</comment>
+                    <validate>max_text_length-255</validate>
+                    <config_path>inpost_offer_defaults/gpsr_manufacturer/default_manufacturer_name</config_path>
+                </field>
+                <field id="default_manufacturer_address_street" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Default Manufacturer Street Address</label>
+                    <comment>Manufacturer's street address.</comment>
+                    <validate>max_text_length-255</validate>
+                    <config_path>inpost_offer_defaults/gpsr_manufacturer/default_manufacturer_address_street</config_path>
+                </field>
+                <field id="default_manufacturer_address_building_number" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Default Manufacturer Building Number</label>
+                    <comment>Building or house number.</comment>
+                    <validate>max_text_length-50</validate>
+                    <config_path>inpost_offer_defaults/gpsr_manufacturer/default_manufacturer_address_building_number</config_path>
+                </field>
+                <field id="default_manufacturer_address_postal_code" translate="label" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Default Manufacturer Postal Code</label>
+                    <comment>Postal or ZIP code.</comment>
+                    <validate>max_text_length-20</validate>
+                    <config_path>inpost_offer_defaults/gpsr_manufacturer/default_manufacturer_address_postal_code</config_path>
+                </field>
+                <field id="default_manufacturer_address_city" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Default Manufacturer City</label>
+                    <comment>City name.</comment>
+                    <validate>max_text_length-255</validate>
+                    <config_path>inpost_offer_defaults/gpsr_manufacturer/default_manufacturer_address_city</config_path>
+                </field>
+                <field id="default_manufacturer_address_country_code" translate="label" type="text" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Default Manufacturer Country Code</label>
+                    <comment>Two-letter ISO country code (e.g., PL, DE, FR).</comment>
+                    <validate>max_text_length-2 validate-alpha</validate>
+                    <config_path>inpost_offer_defaults/gpsr_manufacturer/default_manufacturer_address_country_code</config_path>
+                </field>
+                <field id="default_manufacturer_email" translate="label" type="text" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Default Manufacturer Email</label>
+                    <comment>Manufacturer's contact email address.</comment>
+                    <validate>validate-email max_text_length-255</validate>
+                    <config_path>inpost_offer_defaults/gpsr_manufacturer/default_manufacturer_email</config_path>
+                </field>
+                <field id="default_manufacturer_phone" translate="label" type="text" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Default Manufacturer Phone Number</label>
+                    <comment>Manufacturer's contact phone number.</comment>
+                    <validate>max_text_length-50</validate>
+                    <config_path>inpost_offer_defaults/gpsr_manufacturer/default_manufacturer_phone</config_path>
+                </field>
+                <field id="default_manufacturer_website" translate="label" type="text" sortOrder="90" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Default Manufacturer Website</label>
+                    <comment>Manufacturer's website URL.</comment>
+                    <validate>validate-url max_text_length-255</validate>
+                    <config_path>inpost_offer_defaults/gpsr_manufacturer/default_manufacturer_website</config_path>
+                </field>
+                
+                <!-- GPSR Fields -->
+                <field id="default_gpsr_batch_number" translate="label" type="text" sortOrder="100" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Default GPSR Batch Number</label>
+                    <comment>Production batch number for product traceability (max 500 characters).</comment>
+                    <validate>max_text_length-500</validate>
+                    <config_path>inpost_offer_defaults/gpsr_manufacturer/default_gpsr_batch_number</config_path>
+                </field>
+                <field id="default_gpsr_ce_marking" translate="label" type="select" sortOrder="110" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Default GPSR CE Marking</label>
+                    <comment>Default value for CE marking certification.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <config_path>inpost_offer_defaults/gpsr_manufacturer/default_gpsr_ce_marking</config_path>
+                </field>
+                <field id="default_gpsr_safety_information" translate="label" type="textarea" sortOrder="120" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Default GPSR Safety Information</label>
+                    <comment>Default safety information, warnings, or usage instructions for products.</comment>
+                    <config_path>inpost_offer_defaults/gpsr_manufacturer/default_gpsr_safety_information</config_path>
+                </field>
+                <field id="default_gpsr_does_not_require_info" translate="label" type="select" sortOrder="130" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Default GPSR Does Not Require Information</label>
+                    <comment>Default value for products that do not require GPSR compliance information (e.g., antiques, second-hand items).</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <config_path>inpost_offer_defaults/gpsr_manufacturer/default_gpsr_does_not_require_info</config_path>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

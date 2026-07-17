@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Acl/etc/acl.xsd">
+    <acl>
+        <resources>
+            <resource id="Magento_Backend::admin">
+                 <resource id="Inpost_VonHalsky::root" title="VonHalsky" sortOrder="90">
+                     <resource id="Inpost_VonHalsky::offers" title="Offers" sortOrder="10">
+                         <resource id="Inpost_VonHalsky::update" title="Update Offer"/>
+                         <resource id="Inpost_VonHalsky::send" title="Send Offer"/>
+                         <resource id="Inpost_VonHalsky::close" title="Close Offer"/>
+                         <resource id="Inpost_VonHalsky::reopen" title="Reopen Offer"/>
+                         <resource id="Inpost_VonHalsky::delete" title="Remove Offer"/>
+                         <resource id="Inpost_VonHalsky::create_draft" title="Create Draft Offers from Catalog"/>
+                     </resource>
+                     <resource id="Inpost_VonHalsky::config" title="VonHalsky Configuration" />
+                     <resource id="Inpost_VonHalsky::category_mapping" title="Category Mapping" sortOrder="10"/>
+                     <resource id="Inpost_VonHalsky::attributes" title="Attributes" sortOrder="20"/>
+                     <resource id="Inpost_VonHalsky::values" title="Attribute Values" sortOrder="30"/>
+                     <resource id="Inpost_VonHalsky::orders" title="Orders" sortOrder="20">
+                        <resource id="Inpost_VonHalsky::orders_view" title="View Orders"/>
+                        <resource id="Inpost_VonHalsky::orders_sync" title="Sync Orders"/>
+                    </resource>
+                </resource>
+            </resource>
+        </resources>
+    </acl>
+</config>

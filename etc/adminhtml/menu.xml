@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <!-- Root menu node -->
+        <add id="Inpost_VonHalsky::root"
+             title="VonHalsky"
+             module="Inpost_VonHalsky"
+             sortOrder="10"
+             resource="Inpost_VonHalsky::root" />
+
+        <!-- Child node: Offers -->
+        <add id="Inpost_VonHalsky::offers"
+             title="Offers"
+             module="Inpost_VonHalsky"
+             sortOrder="20"
+             parent="Inpost_VonHalsky::root"
+             action="inpost_vonhalsky/offer/index"
+             resource="Inpost_VonHalsky::offers"/>
+
+        <!-- Child node: Categories -->
+        <add id="Inpost_VonHalsky::category_mapping"
+             title="Category Mapping"
+             module="Inpost_VonHalsky"
+             sortOrder="10"
+             parent="Inpost_VonHalsky::root"
+             action="inpost_vonhalsky/categorymapping/index"
+             resource="Inpost_VonHalsky::category_mapping"/>
+
+        <!-- Child node: Orders -->
+        <add id="Inpost_VonHalsky::orders"
+             title="Orders"
+             module="Inpost_VonHalsky"
+             sortOrder="30"
+             parent="Inpost_VonHalsky::root"
+             action="inpost_vonhalsky/orders/index"
+             resource="Inpost_VonHalsky::orders"/>
+    </menu>
+</config>

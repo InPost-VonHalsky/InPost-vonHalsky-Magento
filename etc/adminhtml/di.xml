@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+
+    <!-- Modifier Pool for InPost Offer Form -->
+    <virtualType name="Inpost\VonHalsky\Ui\DataProvider\Modifier\Pool"
+                 type="Magento\Ui\DataProvider\Modifier\Pool">
+        <arguments>
+            <argument name="modifiers" xsi:type="array">
+                <item name="dynamic_inpost_attributes" xsi:type="array">
+                    <item name="class" xsi:type="string">Inpost\VonHalsky\Ui\DataProvider\Modifier\DynamicInPostAttributes</item>
+                    <item name="sortOrder" xsi:type="number">10</item>
+                </item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <!-- Inject Modifier Pool into OfferDataProvider -->
+    <type name="Inpost\VonHalsky\Ui\DataProvider\OfferDataProvider">
+        <arguments>
+            <argument name="pool" xsi:type="object">Inpost\VonHalsky\Ui\DataProvider\Modifier\Pool</argument>
+        </arguments>
+    </type>
+
+    <!-- Add quantity field and filter strategies to CategoryProductsDataProvider -->
+    <type name="Inpost\VonHalsky\Ui\DataProvider\CategoryProductsDataProvider">
+        <arguments>
+            <argument name="addFieldStrategies" xsi:type="array">
+                <item name="qty" xsi:type="object">Inpost\VonHalsky\Ui\DataProvider\Product\AddQuantityFieldToCollection</item>
+            </argument>
+            <argument name="addFilterStrategies" xsi:type="array">
+                <item name="qty" xsi:type="object">Inpost\VonHalsky\Ui\DataProvider\Product\AddQuantityFilterToCollection</item>
+                <item name="fulltext" xsi:type="object">Inpost\VonHalsky\Ui\DataProvider\Product\AddFulltextFilterToCollection</item>
+            </argument>
+        </arguments>
+    </type>
+
+</config>

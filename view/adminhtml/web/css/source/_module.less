@@ -1,0 +1,90 @@
+/**
+ * VonHalsky Admin Styles
+ */
+
+/**
+ * Shared Message Styles
+ */
+.refresh-organizations-result,
+.oauth-connect-result,
+.test-connection-result {
+    margin-top: 10px;
+
+    .message {
+        display: inline-block;
+        padding: 8px 12px;
+        border-radius: 3px;
+        font-size: 13px;
+
+        &.message-success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+
+            &:before {
+                content: '✓ ';
+                font-weight: bold;
+            }
+        }
+
+        &.message-error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+
+            &:before {
+                content: '✗ ';
+                font-weight: bold;
+            }
+        }
+    }
+}
+
+/**
+ * Test Connection Result Styles
+ */
+.test-connection-result {
+    display: none;
+
+    &.visible {
+        display: block;
+    }
+
+    .result-message {
+        padding: 10px;
+        border-radius: 4px;
+        margin-top: 5px;
+
+        &.success {
+            color: #28a745;
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+        }
+
+        &.error {
+            color: #dc3545;
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+        }
+
+        &.loading {
+            color: #666;
+            font-style: italic;
+        }
+
+        strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        p {
+            margin: 5px 0;
+        }
+
+        small {
+            display: block;
+            margin-top: 5px;
+            opacity: 0.8;
+        }
+    }
+}

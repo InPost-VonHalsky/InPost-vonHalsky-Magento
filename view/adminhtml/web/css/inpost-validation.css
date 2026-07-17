@@ -1,0 +1,100 @@
+.inpost-validation-errors-display {
+    background: #fff5f5;
+    border: 1px solid #e53e3e;
+    border-radius: 4px;
+    padding: 12px;
+    margin-top: 8px;
+}
+
+/* Error area sections */
+.inpost-validation-errors-display .error-area {
+    margin-bottom: 16px;
+}
+
+.inpost-validation-errors-display .error-area:last-child {
+    margin-bottom: 0;
+}
+
+/* Area title styling */
+.inpost-validation-errors-display .error-area-title {
+    color: #c53030;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 8px 0;
+    padding: 0;
+    text-transform: none;
+}
+
+/* Numbered error list */
+.inpost-validation-errors-display .error-list {
+    margin: 0;
+    padding-left: 20px;
+    list-style: decimal;
+}
+
+.inpost-validation-errors-display .error-list li {
+    margin-bottom: 6px;
+    color: #e53e3e;
+    font-size: 13px;
+    line-height: 1.5;
+    padding-left: 4px;
+}
+
+.inpost-validation-errors-display .error-list li:last-child {
+    margin-bottom: 0;
+}
+
+.validation-success {
+    color: #38a169;
+    font-style: italic;
+}
+
+/* Grid validation status styling */
+.grid-severity-notice.critical {
+    background-color: #e53e3e;
+    color: white;
+}
+
+.grid-severity-notice.critical span {
+    color: white;
+}
+
+.grid-severity-notice.notice {
+    background-color: #38a169;
+    color: white;
+}
+
+.grid-severity-notice.notice span {
+    color: white;
+}
+
+.grid-severity-notice.minor {
+    background-color: #d69e2e;
+    color: white;
+}
+
+.grid-severity-notice.minor span {
+    color: white;
+}
+
+.grid-severity-notice {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    display: inline-block;
+    min-width: 90px;
+    text-align: center;
+}
+
+/* Validation status badge styling for form */
+.validation-status-badge {
+    margin-bottom: 8px;
+    display: inline-block;
+}
+
+.validation-status-badge .grid-severity-notice {
+    font-size: 12px;
+    min-width: 120px;
+}

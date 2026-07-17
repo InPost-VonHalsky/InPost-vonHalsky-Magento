@@ -1,0 +1,23 @@
+<!--
+/**
+ * Custom template for Order Number column with link to Magento order view.
+ * Shows link when magento_order_id is available, plain text otherwise.
+ */
+-->
+<!-- ko if: $row().increment_id && $row().order_url -->
+<div class="order-number-wrapper">
+    <a href="#"
+       class="order-number-link"
+       data-bind="attr: { href: $row().order_url }, text: $row().increment_id, click: function() {
+           window.open($row().order_url, '_blank');
+           return false;
+       }">
+    </a>
+</div>
+<!-- /ko -->
+<!-- ko if: $row().increment_id && !$row().order_url -->
+<span data-bind="text: $row().increment_id"></span>
+<!-- /ko -->
+<!-- ko ifnot: $row().increment_id -->
+<span class="order-number-empty">-</span>
+<!-- /ko -->

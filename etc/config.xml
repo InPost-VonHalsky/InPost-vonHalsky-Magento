@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <inpost_offer_defaults>
+            <product_information>
+                <productization_enabled>1</productization_enabled>
+                <hint_attribute_name_fallback_enabled>1</hint_attribute_name_fallback_enabled>
+            </product_information>
+        </inpost_offer_defaults>
+        <inpost_vonhalsky>
+            <api_settings>
+                <redirect_url>localhost:8080</redirect_url>
+                <api_url>https://stage-api.inpost-group.com/inpsa</api_url>
+                <authorization_service_url>https://stage-account.inpost-group.com/oauth2/authorize</authorization_service_url>
+                <user_organizations_endpoint>https://stage-api.inpost-group.com/organizations</user_organizations_endpoint>
+            </api_settings>
+            <general>
+                <test_mode>0</test_mode>
+            </general>
+            <email_settings>
+                <disable_customer_emails>1</disable_customer_emails>
+                <email_types_to_disable>order_confirmation,order_status_update,invoice,shipment,creditmemo</email_types_to_disable>
+                <log_blocked_emails>1</log_blocked_emails>
+            </email_settings>
+            <delivery_mapping>
+                <delivery_method_apm>flatrate_flatrate</delivery_method_apm>
+                <delivery_method_courier>flatrate_flatrate</delivery_method_courier>
+                <delivery_method_default>flatrate_flatrate</delivery_method_default>
+                <auto_create_shipment>0</auto_create_shipment>
+            </delivery_mapping>
+            <cron_settings>
+                <sync_categories_enabled>1</sync_categories_enabled>
+                <sync_categories_schedule>0 2 * * *</sync_categories_schedule>
+                <sync_categories_limit>100</sync_categories_limit>
+                
+                <sync_events_enabled>1</sync_events_enabled>
+                <sync_events_schedule>*/15 * * * *</sync_events_schedule>
+
+                <sync_orders_enabled>1</sync_orders_enabled>
+                <sync_orders_schedule>*/10 * * * *</sync_orders_schedule>
+                <sync_orders_limit>100</sync_orders_limit>
+                
+                <sync_updated_offers_enabled>1</sync_updated_offers_enabled>
+                <sync_updated_offers_schedule>*/5 * * * *</sync_updated_offers_schedule>
+                <sync_updated_offers_limit>150</sync_updated_offers_limit>
+
+                <sync_pending_commands_enabled>1</sync_pending_commands_enabled>
+                <sync_pending_commands_schedule>*/3 * * * *</sync_pending_commands_schedule>
+                <sync_pending_commands_limit>50</sync_pending_commands_limit>
+                <create_command_max_retries>3</create_command_max_retries>
+            </cron_settings>
+            <offer>
+                <default_return_policy></default_return_policy>
+                <default_complaint_policy></default_complaint_policy>
+                <default_shipping_time>2</default_shipping_time>
+            </offer>
+        </inpost_vonhalsky>
+    </default>
+</config>

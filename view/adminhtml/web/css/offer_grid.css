@@ -1,0 +1,23 @@
+.action-multicheck-toggle {
+    display: none;
+}
+
+.action-multicheck-wrap {
+    padding-left: 8px;
+}
+
+/* Custom status colors */
+.grid-severity-sent {
+    background-color: #e3f2fd;
+    color: #1976d2;
+    padding: 2px 8px;
+    border-radius: 3px;
+    display: inline-block;
+}
+
+/* Status label styling */
+.offer-form-status {
+    min-width: 95%;
+    text-align: center;
+    display: inline-block;
+}

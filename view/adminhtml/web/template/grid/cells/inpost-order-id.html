@@ -1,0 +1,18 @@
+<!--
+/**
+ * Custom template for InPost Order ID column with truncated display and tooltip
+ */
+-->
+<!-- ko if: $row().inpost_order_id -->
+<div class="inpost-order-id-wrapper">
+    <span class="inpost-order-id-truncated"
+          data-bind="attr: {
+              title: $row().inpost_order_id_full || $row().inpost_order_id,
+              'data-full-id': $row().inpost_order_id_full || $row().inpost_order_id
+          }, text: $row().inpost_order_id_truncated || $row().inpost_order_id">
+    </span>
+</div>
+<!-- /ko -->
+<!-- ko ifnot: $row().inpost_order_id -->
+<span class="inpost-order-id-empty">-</span>
+<!-- /ko -->

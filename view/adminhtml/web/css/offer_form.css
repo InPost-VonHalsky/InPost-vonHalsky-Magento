@@ -1,0 +1,18 @@
+.offer-form-status {
+    width: 150px;
+    height: 30px;
+    line-height: 30px;
+}
+
+.admin__fieldset .open-insert-listing-modal-button {
+    /* Align with form controls area (labels are ~25% wide in admin forms) */
+    margin-left: 25.5%;
+    display: inline-block;
+    margin-bottom: 2.2rem; /* similar spacing as fields */
+
+    /* Make the button bigger */
+    padding: 0.8rem 1.6rem;      /* increase clickable area */
+    font-size: 1.8rem;           /* larger text */
+    line-height: 1.3;            /* comfortable line height */
+    min-height: 40px;            /* taller button */
+}

@@ -1,0 +1,608 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="inpost_offer" resource="default" engine="innodb" comment="Inpost Offers">
+        <column xsi:type="int" name="entity_id" nullable="false" identity="true" unsigned="true" comment="Entity ID"/>
+        <column xsi:type="varchar" name="inpost_offer_id" nullable="true" length="255" comment="InPost Offer ID"/>
+        <column xsi:type="varchar" name="organization_id" nullable="true" length="255" comment="InPost Organization ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="true" comment="Magento Store ID"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="true" nullable="false" default="CURRENT_TIMESTAMP" comment="Updated At"/>
+        <column xsi:type="varchar" name="status" nullable="true" length="255" comment="Status"/>
+        <column xsi:type="varchar" name="external_id" nullable="true" length="255" comment="External ID"/>
+        <column xsi:type="int" name="product_id" nullable="true" unsigned="true" comment="Magento Product ID"/>
+        <column xsi:type="varchar" name="shipping_time" nullable="true" length="255" comment="Shipping Time"/>
+        <column xsi:type="text" name="affiliation_product_url" nullable="true" comment="Affiliation Product URL"/>
+        <column xsi:type="text" name="post_sale_return_policy" nullable="true" comment="Post Sale Return Policy"/>
+        <column xsi:type="text" name="post_sale_complaint_policy" nullable="true" comment="Post Sale Complaint Policy"/>
+        <column xsi:type="varchar" name="language" nullable="true" length="5" comment="Language"/>
+        <column xsi:type="timestamp" name="synced_at" nullable="true" comment="Last Sync Time"/>
+        <column xsi:type="text" name="inpost_validation" nullable="true" comment="InPost Validation Errors JSON"/>
+        <column xsi:type="varchar" name="inpost_validation_status" nullable="true" length="50" comment="Computed Validation Status (errors, passed, pending)"/>
+        <column xsi:type="text" name="inpost_rejection_reasons" nullable="true" comment="InPost Rejection Reasons JSON (from OfferMetadata.rejectionReasons)"/>
+        <column xsi:type="smallint" name="require_api_sync" nullable="false" unsigned="true" default="0" comment="Flag indicating if offer data needs to be sent to InPost API (0/1)"/>
+        <column xsi:type="timestamp" name="last_api_sync_at" nullable="true" comment="When offer data was last sent to InPost API"/>
+        <column xsi:type="smallint" name="is_draft" nullable="false" unsigned="true" default="1" comment="Draft mode: 1 = draft (not sent), 0 = ready to send"/>
+        <column xsi:type="varchar" name="inpost_category_id" nullable="true" length="255" comment="InPost Category UUID (Direct API category reference)"/>
+        <column xsi:type="varchar" name="inpost_command_id" nullable="true" length="255" comment="InPost create-offer command UUID (async command tracking)"/>
+        <column xsi:type="varchar" name="command_status" nullable="true" length="20" comment="Last create command status: PENDING, SUCCESS, FAILURE (NULL = no active command)"/>
+        <column xsi:type="smallint" name="command_retry_count" nullable="false" unsigned="true" default="0" comment="Number of automatic create re-attempts after command FAILURE"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="INPOST_OFFER_INPOST_OFFER_ID_UNIQUE">
+            <column name="inpost_offer_id"/>
+        </constraint>
+        <index referenceId="INPOST_OFFER_ORGANIZATION_ID">
+            <column name="organization_id"/>
+        </index>
+        <index referenceId="INPOST_OFFER_EXTERNAL_ID">
+            <column name="external_id"/>
+        </index>
+        <index referenceId="INPOST_OFFER_STATUS">
+            <column name="status"/>
+        </index>
+        <index referenceId="INPOST_OFFER_REQUIRE_API_SYNC">
+            <column name="require_api_sync"/>
+        </index>
+        <index referenceId="INPOST_OFFER_IS_DRAFT">
+            <column name="is_draft"/>
+        </index>
+        <index referenceId="INPOST_OFFER_STORE_ID">
+            <column name="store_id"/>
+        </index>
+        <index referenceId="INPOST_OFFER_PRODUCT_ID">
+            <column name="product_id"/>
+        </index>
+        <index referenceId="INPOST_OFFER_INPOST_CATEGORY_ID">
+            <column name="inpost_category_id"/>
+        </index>
+        <index referenceId="INPOST_OFFER_VALIDATION_STATUS">
+            <column name="inpost_validation_status"/>
+        </index>
+        <index referenceId="INPOST_OFFER_COMMAND_STATUS">
+            <column name="command_status"/>
+        </index>
+        <constraint xsi:type="foreign" referenceId="FK_INPOST_OFFER_STORE_ID"
+                    table="inpost_offer" column="store_id"
+                    referenceTable="store" referenceColumn="store_id" onDelete="SET NULL"/>
+        <constraint xsi:type="foreign" referenceId="FK_INPOST_OFFER_PRODUCT_ID"
+                    table="inpost_offer" column="product_id"
+                    referenceTable="catalog_product_entity" referenceColumn="entity_id" onDelete="SET NULL"/>
+    </table>
+
+    <!-- InPost Offer GPSR Data (Normalized) -->
+    <table name="inpost_offer_gpsr" resource="default" engine="innodb" comment="InPost Offer GPSR Data">
+        <column xsi:type="int" name="entity_id" nullable="false" identity="true" unsigned="true" comment="Entity ID"/>
+        <column xsi:type="int" name="offer_id" nullable="false" unsigned="true" comment="Offer ID (FK to inpost_offer.entity_id)"/>
+        <column xsi:type="varchar" name="batch_number" nullable="true" length="500" comment="GPSR Batch Number"/>
+        <column xsi:type="smallint" name="ce_marking" nullable="true" unsigned="true" default="0" comment="GPSR CE Marking (boolean)"/>
+        <column xsi:type="text" name="safety_information" nullable="true" comment="GPSR Safety Information"/>
+        <column xsi:type="smallint" name="does_not_require_info" nullable="true" unsigned="true" default="0" comment="GPSR Does Not Require Info (boolean)"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="FK_INPOST_OFFER_GPSR_OFFER_ID"
+                    table="inpost_offer_gpsr" column="offer_id"
+                    referenceTable="inpost_offer" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <constraint xsi:type="unique" referenceId="INPOST_OFFER_GPSR_OFFER_ID_UNIQUE">
+            <column name="offer_id"/>
+        </constraint>
+    </table>
+
+    <!-- VonHalsky Categories
+         NOTE: This table IS automatically populated during category sync (inpost:categories:sync).
+         Stores the InPost category tree fetched from the API. -->
+    <table name="inpost_category_mapping" resource="default" engine="innodb" comment="VonHalsky Categories (Auto-synced from API)">
+        <column xsi:type="int" name="entity_id" padding="10" unsigned="true" nullable="false" identity="true" comment="Entity ID"/>
+        <column xsi:type="varchar" name="inpost_category_id" nullable="false" length="255" comment="InPost API Category ID"/>
+        <column xsi:type="varchar" name="inpost_parent_id" nullable="true" length="255" comment="Parent Category ID"/>
+        <column xsi:type="varchar" name="name" nullable="false" length="255" comment="Category Name"/>
+        <column xsi:type="text" name="description" nullable="true" comment="Category Description"/>
+        <column xsi:type="int" name="parent_id" nullable="true" unsigned="true" comment="Parent Entity ID"/>
+        <column xsi:type="int" name="level" nullable="false" unsigned="true" default="0" comment="Category Level in Hierarchy"/>
+        <column xsi:type="smallint" name="is_leaf" nullable="false" unsigned="true" default="0" comment="Is Leaf Category"/>
+        <column xsi:type="smallint" name="is_active" nullable="false" unsigned="true" default="1" comment="Is Active"/>
+        <column xsi:type="int" name="sort_order" nullable="false" unsigned="true" default="0" comment="Sort Order"/>
+        <column xsi:type="varchar" name="language" nullable="false" length="5" default="pl" comment="Language Code"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="true" nullable="false" default="CURRENT_TIMESTAMP" comment="Updated At"/>
+        <column xsi:type="timestamp" name="synced_at" nullable="true" comment="Last Sync with API"/>
+
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="UNQ_INPOST_CATEGORY_MAPPING_CATEGORY_LANG">
+            <column name="inpost_category_id"/>
+            <column name="language"/>
+        </constraint>
+        <index referenceId="IDX_INPOST_CATEGORY_MAPPING_INPOST_PARENT_ID">
+            <column name="inpost_parent_id"/>
+        </index>
+        <constraint xsi:type="foreign" referenceId="FK_INPOST_CATEGORY_MAPPING_PARENT_ID"
+                    table="inpost_category_mapping" column="parent_id"
+                    referenceTable="inpost_category_mapping" referenceColumn="entity_id"
+                    onDelete="CASCADE"/>
+        <index referenceId="IDX_INPOST_CATEGORY_MAPPING_PARENT_ID">
+            <column name="parent_id"/>
+        </index>
+        <index referenceId="IDX_INPOST_CATEGORY_MAPPING_LEVEL">
+            <column name="level"/>
+        </index>
+        <index referenceId="IDX_INPOST_CATEGORY_MAPPING_IS_LEAF">
+            <column name="is_leaf"/>
+        </index>
+        <index referenceId="IDX_INPOST_CATEGORY_MAPPING_IS_ACTIVE">
+            <column name="is_active"/>
+        </index>
+        <index referenceId="IDX_INPOST_CATEGORY_MAPPING_LANGUAGE">
+            <column name="language"/>
+        </index>
+        <index referenceId="IDX_INPOST_CATEGORY_MAPPING_ACTIVE_LEVEL">
+            <column name="is_active"/>
+            <column name="level"/>
+        </index>
+        <index referenceId="IDX_INPOST_CATEGORY_MAPPING_ACTIVE_LEAF">
+            <column name="is_active"/>
+            <column name="is_leaf"/>
+        </index>
+    </table>
+
+    <table name="inpost_offer_product" resource="default" engine="innodb" comment="Inpost Offer Products">
+        <column xsi:type="int" name="entity_id" nullable="false" identity="true" unsigned="true" comment="Entity ID"/>
+        <column xsi:type="int" name="offer_id" nullable="false" unsigned="true" comment="Offer ID"/>
+        <column xsi:type="int" name="product_id" nullable="true" unsigned="true" comment="Magento Product ID"/>
+        <column xsi:type="varchar" name="name" nullable="true" length="255" comment="Product Name"/>
+        <column xsi:type="text" name="description" nullable="true" comment="Product Description"/>
+        <column xsi:type="varchar" name="brand" nullable="true" length="255" comment="Brand"/>
+        <column xsi:type="varchar" name="model" nullable="true" length="255" comment="Model"/>
+        <column xsi:type="varchar" name="sku" nullable="true" length="255" comment="SKU"/>
+        <column xsi:type="varchar" name="ean" nullable="true" length="255" comment="EAN"/>
+        <column xsi:type="varchar" name="super_model" nullable="true" length="100" comment="Super Model"/>
+        <column xsi:type="varchar" name="manufacturer_product_number" nullable="true" length="100" comment="Manufacturer Product Number"/>
+        <column xsi:type="int" name="dimension_width" nullable="true" unsigned="true" comment="Dimension Width in mm"/>
+        <column xsi:type="int" name="dimension_height" nullable="true" unsigned="true" comment="Dimension Height in mm"/>
+        <column xsi:type="int" name="dimension_length" nullable="true" unsigned="true" comment="Dimension Length in mm"/>
+        <column xsi:type="int" name="dimension_weight" nullable="true" unsigned="true" comment="Dimension Weight in grams"/>
+        <column xsi:type="int" name="category_mapping_id" nullable="true" unsigned="true" comment="Selected InPost Category Mapping ID (FK to inpost_category_mapping.entity_id)"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="FK_INPOST_OFFER_PRODUCT_OFFER_ID"
+                    table="inpost_offer_product" column="offer_id"
+                    referenceTable="inpost_offer" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="FK_INPOST_OFFER_PRODUCT_PRODUCT_ID"
+                    table="inpost_offer_product" column="product_id"
+                    referenceTable="catalog_product_entity" referenceColumn="entity_id" onDelete="SET NULL"/>
+        <constraint xsi:type="foreign" referenceId="FK_INPOST_OFFER_PRODUCT_CATEGORY_MAPPING_ID"
+                    table="inpost_offer_product" column="category_mapping_id"
+                    referenceTable="inpost_category_mapping" referenceColumn="entity_id" onDelete="SET NULL"/>
+        <index referenceId="INPOST_OFFER_PRODUCT_OFFER_ID">
+            <column name="offer_id"/>
+        </index>
+        <index referenceId="INPOST_OFFER_PRODUCT_CATEGORY_MAPPING_ID">
+            <column name="category_mapping_id"/>
+        </index>
+    </table>
+
+    <table name="inpost_offer_attributes" resource="default" engine="innodb" comment="Inpost Offer Attributes">
+        <column xsi:type="int" name="entity_id" nullable="false" identity="true" unsigned="true" comment="Entity ID"/>
+        <column xsi:type="int" name="offer_product_id" nullable="false" unsigned="true" comment="Offer Product ID"/>
+        <column xsi:type="varchar" name="category_mapping_id" nullable="false" length="255" comment="Category Mapping ID"/>
+        <column xsi:type="varchar" name="inpost_attribute_id" nullable="false" length="36" comment="InPost Attribute ID"/>
+        <column xsi:type="int" name="attribute_id" nullable="true" unsigned="true" comment="FK to inpost_attribute.entity_id"/>
+        <column xsi:type="text" name="attribute_values" nullable="true" comment="Attribute Values JSON"/>
+        <column xsi:type="varchar" name="lang" nullable="true" length="10" comment="Language"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="FK_INPOST_OFFER_ATTRIBUTES_OFFER_PRODUCT_ID"
+                    table="inpost_offer_attributes" column="offer_product_id"
+                    referenceTable="inpost_offer_product" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="FK_INPOST_OFFER_ATTRIBUTES_ATTRIBUTE_ID"
+                    table="inpost_offer_attributes" column="attribute_id"
+                    referenceTable="inpost_attribute" referenceColumn="entity_id" onDelete="SET NULL"/>
+        <constraint xsi:type="unique" referenceId="UNQ_INPOST_OFFER_ATTR_CATEGORY_ATTRIBUTE">
+            <column name="offer_product_id"/>
+            <column name="category_mapping_id"/>
+            <column name="inpost_attribute_id"/>
+        </constraint>
+        <index referenceId="INPOST_OFFER_ATTRIBUTES_OFFER_PRODUCT_ID">
+            <column name="offer_product_id"/>
+        </index>
+        <index referenceId="INPOST_OFFER_ATTRIBUTES_CATEGORY_MAPPING_ID">
+            <column name="category_mapping_id"/>
+        </index>
+        <index referenceId="INPOST_OFFER_ATTRIBUTES_INPOST_ATTRIBUTE_ID">
+            <column name="inpost_attribute_id"/>
+        </index>
+        <index referenceId="INPOST_OFFER_ATTRIBUTES_ATTRIBUTE_ID">
+            <column name="attribute_id"/>
+        </index>
+    </table>
+
+    <table name="inpost_offer_stock" resource="default" engine="innodb" comment="Inpost Offer Stock">
+        <column xsi:type="int" name="entity_id" nullable="false" identity="true" unsigned="true" comment="Entity ID"/>
+        <column xsi:type="int" name="offer_id" nullable="false" unsigned="true" comment="Offer ID"/>
+        <column xsi:type="int" name="quantity" nullable="true" comment="Stock Quantity"/>
+        <column xsi:type="varchar" name="unit" nullable="true" length="50" comment="Stock Unit"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="FK_INPOST_OFFER_STOCK_OFFER_ID"
+                    table="inpost_offer_stock" column="offer_id"
+                    referenceTable="inpost_offer" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="INPOST_OFFER_STOCK_OFFER_ID">
+            <column name="offer_id"/>
+        </index>
+    </table>
+
+    <table name="inpost_offer_price" resource="default" engine="innodb" comment="Inpost Offer Price">
+        <column xsi:type="int" name="entity_id" nullable="false" identity="true" unsigned="true" comment="Entity ID"/>
+        <column xsi:type="int" name="offer_id" nullable="false" unsigned="true" comment="Offer ID"/>
+        <column xsi:type="decimal" name="gross_price_amount" precision="12" scale="4" nullable="true" comment="Gross Price Amount"/>
+        <column xsi:type="varchar" name="gross_price_currency" nullable="true" length="3" comment="Gross Price Currency"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="FK_INPOST_OFFER_PRICE_OFFER_ID"
+                    table="inpost_offer_price" column="offer_id"
+                    referenceTable="inpost_offer" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="INPOST_OFFER_PRICE_OFFER_ID">
+            <column name="offer_id"/>
+        </index>
+    </table>
+
+    <table name="inpost_offer_manufacturer" resource="default" engine="innodb" comment="Inpost Offer Manufacturer">
+        <column xsi:type="int" name="entity_id" nullable="false" identity="true" unsigned="true" comment="Entity ID"/>
+        <column xsi:type="int" name="offer_id" nullable="false" unsigned="true" comment="Offer ID"/>
+        <column xsi:type="varchar" name="name" nullable="true" length="255" comment="Manufacturer Name"/>
+        <column xsi:type="varchar" name="address_street" nullable="true" length="255" comment="Street Address"/>
+        <column xsi:type="varchar" name="address_building_number" nullable="true" length="50" comment="Building Number"/>
+        <column xsi:type="varchar" name="address_apartment_number" nullable="true" length="50" comment="Apartment Number"/>
+        <column xsi:type="varchar" name="address_city" nullable="true" length="255" comment="City"/>
+        <column xsi:type="varchar" name="address_postal_code" nullable="true" length="20" comment="Postal Code"/>
+        <column xsi:type="varchar" name="address_country_code" nullable="true" length="2" comment="Country Code"/>
+        <column xsi:type="varchar" name="phone" nullable="true" length="50" comment="Phone"/>
+        <column xsi:type="varchar" name="email" nullable="true" length="255" comment="Email"/>
+        <column xsi:type="varchar" name="website" nullable="true" length="255" comment="Website"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="FK_INPOST_OFFER_MANUFACTURER_OFFER_ID"
+                    table="inpost_offer_manufacturer" column="offer_id"
+                    referenceTable="inpost_offer" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="INPOST_OFFER_MANUFACTURER_OFFER_ID">
+            <column name="offer_id"/>
+        </index>
+    </table>
+
+    <table name="inpost_offer_manual" resource="default" engine="innodb" comment="Inpost Offer Manuals">
+        <column xsi:type="int" name="entity_id" nullable="false" identity="true" unsigned="true" comment="Entity ID"/>
+        <column xsi:type="int" name="offer_id" nullable="false" unsigned="true" comment="Offer ID"/>
+        <column xsi:type="varchar" name="title" nullable="true" length="255" comment="Manual Title"/>
+        <column xsi:type="text" name="url" nullable="true" comment="Manual URL"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="FK_INPOST_OFFER_MANUAL_OFFER_ID"
+                    table="inpost_offer_manual" column="offer_id"
+                    referenceTable="inpost_offer" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="INPOST_OFFER_MANUAL_OFFER_ID">
+            <column name="offer_id"/>
+        </index>
+    </table>
+
+    <table name="inpost_offer_event" resource="default" engine="innodb" comment="Inpost Offer Events">
+        <column xsi:type="int" name="entity_id" nullable="false" identity="true" unsigned="true" comment="Entity ID"/>
+        <column xsi:type="varchar" name="inpost_offer_event_id" nullable="true" length="36" comment="InPost API Event ID (UUID)"/>
+        <column xsi:type="varchar" name="offer_event_type" nullable="false" length="32" comment="Offer Event Type (CREATED, REJECTED, REOPENED, CLOSED, PUBLISHED, VALIDATION_FAILED, SOLDOUT, UPDATED)"/>
+        <column xsi:type="datetime" name="occured_at" nullable="false" comment="Event Occured At"/>
+        <column xsi:type="varchar" name="inpost_offer_id" nullable="false" length="255" comment="InPost API Offer ID"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="UNQ_INPOST_OFFER_EVENT_EVENT_ID">
+            <column name="inpost_offer_event_id"/>
+        </constraint>
+        <index referenceId="INPOST_OFFER_EVENT_INPOST_OFFER_ID">
+            <column name="inpost_offer_id"/>
+        </index>
+        <index referenceId="INPOST_OFFER_EVENT_OFFER_EVENT_TYPE">
+            <column name="offer_event_type"/>
+        </index>
+        <index referenceId="INPOST_OFFER_EVENT_OCCURED_AT">
+            <column name="occured_at"/>
+        </index>
+    </table>
+
+
+
+    <table name="inpost_order_event" resource="default" engine="innodb" comment="Inpost Order Events">
+        <column xsi:type="int" name="entity_id" nullable="false" identity="true" unsigned="true" comment="Entity ID"/>
+        <column xsi:type="varchar" name="inpost_order_event_id" nullable="true" length="36" comment="InPost API Event ID (UUID)"/>
+        <column xsi:type="varchar" name="order_event_type" nullable="false" length="32" comment="Order Event Type"/>
+        <column xsi:type="datetime" name="occured_at" nullable="false" comment="Event Occured At"/>
+        <column xsi:type="varchar" name="inpost_order_id" nullable="false" length="255" comment="InPost API Order ID"/>
+        <column xsi:type="int" name="magento_order_id" nullable="true" unsigned="true" comment="Magento Order ID (FK to sales_order.entity_id)"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="FK_INPOST_ORDER_EVENT_MAGENTO_ORDER_ID_SALES_ORDER_ENTITY_ID" table="inpost_order_event" column="magento_order_id" referenceTable="sales_order" referenceColumn="entity_id" onDelete="SET NULL"/>
+        <constraint xsi:type="unique" referenceId="UNQ_INPOST_ORDER_EVENT_EVENT_ID">
+            <column name="inpost_order_event_id"/>
+        </constraint>
+        <index referenceId="INPOST_ORDER_EVENT_MAGENTO_ORDER_ID">
+            <column name="magento_order_id"/>
+        </index>
+        <index referenceId="INPOST_ORDER_EVENT_INPOST_ORDER_ID">
+            <column name="inpost_order_id"/>
+        </index>
+        <index referenceId="INPOST_ORDER_EVENT_ORDER_EVENT_TYPE">
+            <column name="order_event_type"/>
+        </index>
+        <index referenceId="INPOST_ORDER_EVENT_OCCURED_AT">
+            <column name="occured_at"/>
+        </index>
+    </table>
+
+    <!-- Link N:M Magento Categories <-> VonHalsky Category
+         NOTE: This table is for MANUAL MAPPING ONLY (via admin UI).
+         It is NOT populated during category sync - that only populates inpost_category_mapping.
+         Admins manually link Magento categories to InPost categories via this table. -->
+    <table name="inpost_category_link" resource="default" engine="innodb" comment="Inpost Category Links (Manual Admin Mappings Only)">
+        <column xsi:type="int" name="link_id" padding="10" unsigned="true" nullable="false" identity="true" comment="Link ID"/>
+        <column xsi:type="int" name="mapping_id" unsigned="true" nullable="false" comment="FK to inpost_category_mapping"/>
+        <column xsi:type="int" name="magento_category_id" unsigned="true" nullable="false" comment="Magento Category ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="true" comment="Magento Store ID"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="link_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="UNQ_INPOST_CATEGORY_LINK_MAPPING_CATEGORY_STORE">
+            <column name="mapping_id"/>
+            <column name="magento_category_id"/>
+            <column name="store_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="INPOST_CATLINK_MAPPING_FK"
+                    table="inpost_category_link" column="mapping_id"
+                    referenceTable="inpost_category_mapping" referenceColumn="entity_id"
+                    onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="INPOST_CATLINK_MAGENTO_FK"
+                    table="inpost_category_link" column="magento_category_id"
+                    referenceTable="catalog_category_entity" referenceColumn="entity_id"
+                    onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="INPOST_CATLINK_STORE_FK"
+                    table="inpost_category_link" column="store_id"
+                    referenceTable="store" referenceColumn="store_id"
+                    onDelete="CASCADE"/>
+        <index referenceId="IDX_INPOST_CATEGORY_LINK_STORE_ID">
+            <column name="store_id"/>
+        </index>
+        <index referenceId="IDX_INPOST_CATEGORY_LINK_MAPPING_ID">
+            <column name="mapping_id"/>
+        </index>
+        <index referenceId="IDX_INPOST_CATEGORY_LINK_MAGENTO_CATEGORY_ID">
+            <column name="magento_category_id"/>
+        </index>
+    </table>
+
+
+    <!-- Normalized InPost Attributes (Global)
+         NOTE: This table IS automatically populated during attribute sync (inpost:attributes:sync).
+         Stores global InPost attributes fetched from the API. -->
+    <table name="inpost_attribute" resource="default" engine="innodb" comment="Global InPost Attributes (Auto-synced from API)">
+        <column xsi:type="int" name="entity_id" padding="10" unsigned="true" nullable="false" identity="true" comment="Entity ID"/>
+        <column xsi:type="varchar" name="inpost_attribute_id" nullable="false" length="36" comment="InPost API Attribute ID (UUID)"/>
+        <column xsi:type="varchar" name="name" nullable="false" length="255" comment="Attribute Name"/>
+        <column xsi:type="varchar" name="type" nullable="true" length="64" comment="Attribute Type e.g. TEXT_VALUE"/>
+        <column xsi:type="varchar" name="lang" nullable="true" length="10" comment="Language code"/>
+        <column xsi:type="varchar" name="expected_value" nullable="true" length="64" comment="Expected value e.g. NULL_OR_ONE"/>
+        <column xsi:type="text" name="description" nullable="true" comment="Attribute description"/>
+        <column xsi:type="smallint" name="required" unsigned="true" nullable="false" default="0" comment="Is Required"/>
+        <column xsi:type="smallint" name="is_active" unsigned="true" nullable="false" default="1" comment="Is Active"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="true" nullable="false" default="CURRENT_TIMESTAMP" comment="Updated At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="UNQ_INPOST_ATTRIBUTE_ID_LANG">
+            <column name="inpost_attribute_id"/>
+            <column name="lang"/>
+        </constraint>
+        <index referenceId="IDX_INPOST_ATTRIBUTE_INPOST_ATTRIBUTE_ID">
+            <column name="inpost_attribute_id"/>
+        </index>
+        <index referenceId="IDX_INPOST_ATTRIBUTE_TYPE">
+            <column name="type"/>
+        </index>
+        <index referenceId="IDX_INPOST_ATTRIBUTE_LANG">
+            <column name="lang"/>
+        </index>
+        <index referenceId="IDX_INPOST_ATTRIBUTE_IS_ACTIVE">
+            <column name="is_active"/>
+        </index>
+    </table>
+
+    <!-- Category-Attribute Relationships with Magento Mappings
+         NOTE: This table IS automatically populated during attribute sync (inpost:attributes:sync).
+         Links InPost categories to their attributes.
+         The 'magento_attribute_code' field can be set manually via admin for mapping. -->
+    <table name="inpost_category_attribute" resource="default" engine="innodb" comment="Category-Attribute Mappings (Auto-synced, Manual Magento Mapping)">
+        <column xsi:type="int" name="entity_id" padding="10" unsigned="true" nullable="false" identity="true" comment="Entity ID"/>
+        <column xsi:type="varchar" name="inpost_category_id" nullable="true" length="255" comment="InPost Category UUID (from inpost_category_mapping.inpost_category_id)"/>
+        <column xsi:type="int" name="category_mapping_id" unsigned="true" nullable="false" comment="FK to inpost_category_mapping.entity_id"/>
+        <column xsi:type="int" name="inpost_attribute_id" unsigned="true" nullable="false" comment="FK to inpost_attribute.entity_id"/>
+        <column xsi:type="varchar" name="magento_attribute_code" nullable="true" length="255" comment="Mapped Magento Attribute"/>
+        <column xsi:type="smallint" name="is_active" unsigned="true" nullable="false" default="1" comment="Is Active"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="true" nullable="false" default="CURRENT_TIMESTAMP" comment="Updated At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="INPOST_CATATTR_CATEGORY_MAPPING_FK"
+                    table="inpost_category_attribute" column="category_mapping_id"
+                    referenceTable="inpost_category_mapping" referenceColumn="entity_id"
+                    onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="INPOST_CATATTR_ATTRIBUTE_FK"
+                    table="inpost_category_attribute" column="inpost_attribute_id"
+                    referenceTable="inpost_attribute" referenceColumn="entity_id"
+                    onDelete="CASCADE"/>
+        <constraint xsi:type="unique" referenceId="UNQ_INPOST_CATEGORY_ATTRIBUTE">
+            <column name="inpost_category_id"/>
+            <column name="inpost_attribute_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="UNQ_INPOST_CATEGORY_ATTRIBUTE_MAPPING">
+            <column name="category_mapping_id"/>
+            <column name="inpost_attribute_id"/>
+        </constraint>
+        <index referenceId="IDX_INPOST_CATEGORY_ATTRIBUTE_CATEGORY_ID">
+            <column name="inpost_category_id"/>
+        </index>
+        <index referenceId="IDX_INPOST_CATEGORY_ATTRIBUTE_MAPPING_ID">
+            <column name="category_mapping_id"/>
+        </index>
+        <index referenceId="IDX_INPOST_CATEGORY_ATTRIBUTE_ATTRIBUTE_ID">
+            <column name="inpost_attribute_id"/>
+        </index>
+        <index referenceId="IDX_INPOST_CATEGORY_ATTRIBUTE_IS_ACTIVE">
+            <column name="is_active"/>
+        </index>
+    </table>
+
+    <!-- Updated Attribute Dictionary Mapping to reference global attributes
+         NOTE: This table IS automatically populated during attribute sync (inpost:attributes:sync).
+         Stores dictionary option values for attributes that have predefined value sets. -->
+    <table name="inpost_attribute_dictionary" resource="default" engine="innodb" comment="InPost Attribute Dictionary Options (Auto-synced from API)">
+        <column xsi:type="int" name="entity_id" padding="10" unsigned="true" nullable="false" identity="true" comment="Entity ID"/>
+        <column xsi:type="int" name="attribute_entity_id" unsigned="true" nullable="false" comment="FK to inpost_attribute.entity_id"/>
+        <column xsi:type="varchar" name="inpost_dictionary_option_id" nullable="false" length="64" comment="InPost Dictionary Option ID"/>
+        <column xsi:type="varchar" name="lang" nullable="true" length="10" comment="Language code"/>
+        <column xsi:type="varchar" name="value" nullable="false" length="255" comment="Dictionary Value"/>
+        <column xsi:type="smallint" name="active" unsigned="true" nullable="false" default="1" comment="Is Active"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="true" nullable="false" default="CURRENT_TIMESTAMP" comment="Updated At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="INPOST_ATTRDICT_ATTRIBUTE_FK"
+                    table="inpost_attribute_dictionary" column="attribute_entity_id"
+                    referenceTable="inpost_attribute" referenceColumn="entity_id"
+                    onDelete="CASCADE"/>
+        <constraint xsi:type="unique" referenceId="UNQ_INPOST_ATTRIBUTE_DICTIONARY">
+            <column name="attribute_entity_id"/>
+            <column name="inpost_dictionary_option_id"/>
+            <column name="lang"/>
+        </constraint>
+        <index referenceId="IDX_INPOST_ATTRIBUTE_DICTIONARY_ATTRIBUTE_ID">
+            <column name="attribute_entity_id"/>
+        </index>
+        <index referenceId="IDX_INPOST_ATTRIBUTE_DICTIONARY_OPTION_ID">
+            <column name="inpost_dictionary_option_id"/>
+        </index>
+        <index referenceId="IDX_INPOST_ATTRIBUTE_DICTIONARY_LANG">
+            <column name="lang"/>
+        </index>
+    </table>
+
+    <!-- InPost Organizations - Stores organization metadata for caching and display -->
+    <table name="inpost_organization" resource="default" engine="innodb" comment="InPost Organization Metadata">
+        <column xsi:type="varchar" name="organization_id" nullable="false" length="255" comment="InPost Organization ID (Primary Key)"/>
+        <column xsi:type="varchar" name="name" nullable="false" length="255" comment="Organization Name"/>
+        <column xsi:type="varchar" name="type" nullable="true" length="100" comment="Organization Type"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="true" nullable="false" default="CURRENT_TIMESTAMP" comment="Updated At"/>
+        <column xsi:type="timestamp" name="cached_at" nullable="true" comment="Last Cache Refresh Time"/>
+        <column xsi:type="smallint" name="is_active" nullable="false" unsigned="true" default="1" comment="Is Active"/>
+
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="organization_id"/>
+        </constraint>
+
+        <index referenceId="IDX_INPOST_ORGANIZATION_NAME">
+            <column name="name"/>
+        </index>
+        <index referenceId="IDX_INPOST_ORGANIZATION_IS_ACTIVE">
+            <column name="is_active"/>
+        </index>
+        <index referenceId="IDX_INPOST_ORGANIZATION_CACHED_AT">
+            <column name="cached_at"/>
+        </index>
+    </table>
+
+    <!-- InPost Orders - Stores InPost orders before conversion to Magento orders -->
+    <table name="inpost_order" resource="default" engine="innodb" comment="InPost Orders">
+        <column xsi:type="int" name="entity_id" nullable="false" identity="true" unsigned="true" comment="Entity ID"/>
+        <column xsi:type="varchar" name="inpost_order_id" nullable="false" length="255" comment="InPost Order ID"/>
+        <column xsi:type="varchar" name="status" nullable="true" length="50" comment="Order Status"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="true" nullable="false" default="CURRENT_TIMESTAMP" comment="Updated At"/>
+        <column xsi:type="varchar" name="buyer_email" nullable="true" length="255" comment="Buyer Email"/>
+        <column xsi:type="varchar" name="buyer_name" nullable="true" length="255" comment="Buyer Name"/>
+        <column xsi:type="decimal" name="total_amount" precision="12" scale="4" nullable="true" comment="Total Amount"/>
+        <column xsi:type="varchar" name="total_currency" nullable="true" length="3" comment="Total Currency"/>
+        <column xsi:type="int" name="items_count" nullable="true" unsigned="true" comment="Items Count"/>
+        <column xsi:type="text" name="order_data" nullable="true" comment="Order Data JSON"/>
+        <column xsi:type="varchar" name="organization_id" nullable="true" length="255" comment="Organization ID"/>
+        <column xsi:type="timestamp" name="synced_at" nullable="true" comment="Last Sync Time"/>
+        <column xsi:type="int" name="magento_order_id" nullable="true" unsigned="true" comment="Magento Order ID (FK to sales_order.entity_id)"/>
+
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+
+        <constraint xsi:type="unique" referenceId="INPOST_ORDER_INPOST_ORDER_ID_UNIQUE">
+            <column name="inpost_order_id"/>
+        </constraint>
+
+        <constraint xsi:type="foreign" referenceId="FK_INPOST_ORDER_MAGENTO_ORDER_ID"
+                    table="inpost_order" column="magento_order_id"
+                    referenceTable="sales_order" referenceColumn="entity_id" onDelete="SET NULL"/>
+
+        <index referenceId="INPOST_ORDER_STATUS">
+            <column name="status"/>
+        </index>
+
+        <index referenceId="INPOST_ORDER_MAGENTO_ORDER_ID">
+            <column name="magento_order_id"/>
+        </index>
+
+        <index referenceId="INPOST_ORDER_ORGANIZATION_ID">
+            <column name="organization_id"/>
+        </index>
+
+        <index referenceId="INPOST_ORDER_BUYER_EMAIL">
+            <column name="buyer_email"/>
+        </index>
+    </table>
+
+    <!-- InPost Order Lines - Links order items with InPost offer IDs -->
+    <table name="inpost_order_lines" resource="default" engine="innodb" comment="InPost Order Lines - Links Magento order items with InPost offers">
+        <column xsi:type="int" name="entity_id" nullable="false" identity="true" unsigned="true" comment="Entity ID"/>
+        <column xsi:type="int" name="order_item_id" nullable="false" unsigned="true" comment="Magento Order Item ID"/>
+        <column xsi:type="varchar" name="inpost_offer_id" nullable="false" length="255" comment="InPost Offer ID"/>
+        <column xsi:type="varchar" name="inpost_order_id" nullable="true" length="255" comment="InPost Order ID"/>
+        <column xsi:type="int" name="quantity" nullable="true" comment="Quantity"/>
+        <column xsi:type="decimal" name="price" precision="12" scale="4" nullable="true" comment="Price"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+
+        <constraint xsi:type="foreign" referenceId="FK_INPOST_ORDER_LINES_ORDER_ITEM_ID"
+                    table="inpost_order_lines" column="order_item_id"
+                    referenceTable="sales_order_item" referenceColumn="item_id" onDelete="CASCADE"/>
+
+        <constraint xsi:type="unique" referenceId="UNQ_INPOST_ORDER_LINES_ORDER_ITEM_ID">
+            <column name="order_item_id"/>
+        </constraint>
+
+        <index referenceId="IDX_INPOST_ORDER_LINES_INPOST_OFFER_ID">
+            <column name="inpost_offer_id"/>
+        </index>
+
+        <index referenceId="IDX_INPOST_ORDER_LINES_INPOST_ORDER_ID">
+            <column name="inpost_order_id"/>
+        </index>
+    </table>
+</schema>

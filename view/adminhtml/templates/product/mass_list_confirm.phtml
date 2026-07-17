@@ -1,0 +1,215 @@
+<?php
+/** @var \Inpost\VonHalsky\Block\Adminhtml\Product\MassListConfirm $block */
+/** @var \Magento\Framework\Escaper $escaper */
+
+use Inpost\VonHalsky\Service\Offer\ProductPreValidationService;
+
+$validationResults = $block->getValidationResults();
+$blockedCount  = $block->getBlockedCount();
+$eligibleCount = $block->getEligibleCount();
+$totalCount    = count($validationResults);
+?>
+
+<div class="admin__page-section">
+    <div class="admin__page-section-title">
+        <span class="title"><?= $escaper->escapeHtml(__('Wystaw na VonHalsky — Potwierdzenie')) ?></span>
+    </div>
+
+    <?php if ($totalCount === 0): ?>
+        <div class="message message-warning warning">
+            <span><?= $escaper->escapeHtml(__('No products to process.')) ?></span>
+        </div>
+        <p><a href="<?= $escaper->escapeUrl($block->getBackUrl()) ?>"><?= $escaper->escapeHtml(__('Back to Products')) ?></a></p>
+        <?php return; ?>
+    <?php endif; ?>
+
+    <!-- Summary banner -->
+    <div class="message message-notice notice" style="margin-bottom:16px;">
+        <?= $escaper->escapeHtml(__(
+            'Selected %1 product(s): %2 ready/with warnings (draft offers will be created), %3 blocked (will be skipped — no InPost category mapping).',
+            $totalCount,
+            $eligibleCount,
+            $blockedCount
+        )) ?>
+    </div>
+
+    <?php if ($eligibleCount === 0): ?>
+        <div class="message message-error error">
+            <strong><?= $escaper->escapeHtml(__('All selected products are blocked.')) ?></strong>
+            <?= $escaper->escapeHtml(__('Please configure InPost category mappings for these products before listing.')) ?>
+        </div>
+    <?php endif; ?>
+
+    <!-- Products table -->
+    <table class="data-grid" style="width:100%;margin-bottom:24px;">
+        <thead>
+            <tr>
+                <th><?= $escaper->escapeHtml(__('Product Name')) ?></th>
+                <th><?= $escaper->escapeHtml(__('SKU')) ?></th>
+                <th><?= $escaper->escapeHtml(__('Status')) ?></th>
+                <th><?= $escaper->escapeHtml(__('Details')) ?></th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($validationResults as $result): ?>
+                <?php
+                $status = $result['status'];
+                $isBlocked = $status === ProductPreValidationService::STATUS_BLOCKED;
+                $isWarning = $status === ProductPreValidationService::STATUS_WARNING;
+                $isReady   = $status === ProductPreValidationService::STATUS_READY;
+
+                $rowStyle = $isBlocked ? 'background:#fff0f0;' : ($isWarning ? 'background:#fffbe6;' : 'background:#f0fff4;');
+
+                if ($isBlocked) {
+                    $statusLabel = __('Blocked');
+                    $statusIcon  = '&#10060;'; // ✗
+                    $statusColor = '#c00';
+                } elseif ($isWarning) {
+                    $statusLabel = __('Warning');
+                    $statusIcon  = '&#9888;';  // ⚠
+                    $statusColor = '#c67200';
+                } else {
+                    $statusLabel = __('Ready');
+                    $statusIcon  = '&#10003;'; // ✓
+                    $statusColor = '#185b00';
+                }
+                ?>
+                <tr style="<?= $escaper->escapeHtmlAttr($rowStyle) ?>">
+                    <td><?= $escaper->escapeHtml($result['name']) ?></td>
+                    <td><?= $escaper->escapeHtml($result['sku']) ?></td>
+                    <td style="color:<?= $escaper->escapeHtmlAttr($statusColor) ?>;font-weight:bold;">
+                        <?= $statusIcon ?> <?= $escaper->escapeHtml($statusLabel) ?>
+                    </td>
+                    <td>
+                        <?php if ($isBlocked): ?>
+                            <span style="color:#c00;"><?= $escaper->escapeHtml($result['blocking_reason'] ?? '') ?></span>
+                        <?php elseif (!empty($result['warnings'])): ?>
+                            <ul style="margin:0;padding-left:16px;">
+                                <?php foreach ($result['warnings'] as $warning): ?>
+                                    <li><?= $escaper->escapeHtml($warning) ?></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        <?php else: ?>
+                            <span style="color:#185b00;"><?= $escaper->escapeHtml(__('All checks passed.')) ?></span>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+
+    <?php if ($eligibleCount > 0): ?>
+        <!-- Confirmation form -->
+        <form method="post"
+              action="<?= $escaper->escapeUrl($block->getExecuteUrl()) ?>"
+              id="inpost-mass-list-form">
+            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+
+            <div class="admin__field" style="max-width:480px;margin-bottom:24px;">
+                <label class="admin__field-label" for="store_organization_select">
+                    <strong><?= $escaper->escapeHtml(__('Store / Organization')) ?> *</strong>
+                </label>
+                <div class="admin__field-control">
+                    <select id="store_organization_select"
+                            name="store_organization"
+                            class="admin__control-select"
+                            required
+                            style="width:100%;">
+                        <option value=""><?= $escaper->escapeHtml(__('-- Loading... --')) ?></option>
+                    </select>
+                    <div id="store-org-message" style="margin-top:4px;color:#666;font-size:12px;"></div>
+                </div>
+            </div>
+
+            <div class="admin__field-control" style="margin-bottom:24px;">
+                <button type="submit"
+                        id="inpost-create-drafts-btn"
+                        class="action-primary"
+                        disabled>
+                    <?= $escaper->escapeHtml(__('Create %1 Draft Offer(s)', $eligibleCount)) ?>
+                </button>
+                &nbsp;
+                <a href="<?= $escaper->escapeUrl($block->getBackUrl()) ?>" class="action-secondary">
+                    <?= $escaper->escapeHtml(__('Cancel')) ?>
+                </a>
+            </div>
+        </form>
+    <?php else: ?>
+        <p>
+            <a href="<?= $escaper->escapeUrl($block->getBackUrl()) ?>" class="action-secondary">
+                <?= $escaper->escapeHtml(__('Back to Products')) ?>
+            </a>
+        </p>
+    <?php endif; ?>
+</div>
+
+<?php if ($eligibleCount > 0): ?>
+<script>
+(function () {
+    var productIds = <?= /* @noEscape */ $block->getProductIdsJson() ?>;
+    var ajaxUrl    = <?= /* @noEscape */ json_encode($block->getCommonStoreOrganizationsUrl()) ?>;
+    var select     = document.getElementById('store_organization_select');
+    var msgEl      = document.getElementById('store-org-message');
+    var btn        = document.getElementById('inpost-create-drafts-btn');
+
+    function loadStoreOrganizations() {
+        var formData = new FormData();
+        productIds.forEach(function (id) {
+            formData.append('product_ids[]', id);
+        });
+
+        var formKey = document.querySelector('input[name="form_key"]');
+        if (formKey) {
+            formData.append('form_key', formKey.value);
+        }
+
+        fetch(ajaxUrl, {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            select.innerHTML = '';
+
+            if (!data.success || !data.options || data.options.length === 0) {
+                var emptyOpt = document.createElement('option');
+                emptyOpt.value = '';
+                emptyOpt.textContent = <?= json_encode((string) __('-- No common store/organization available --')) ?>;
+                select.appendChild(emptyOpt);
+                msgEl.style.color = '#c00';
+                msgEl.textContent = data.message || <?= json_encode((string) __('No common store/organization found for all selected products.')) ?>;
+                btn.disabled = true;
+                return;
+            }
+
+            var placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.textContent = <?= json_encode((string) __('-- Select Store / Organization --')) ?>;
+            select.appendChild(placeholder);
+
+            data.options.forEach(function (opt) {
+                var el = document.createElement('option');
+                el.value = opt.value;
+                el.textContent = opt.label;
+                select.appendChild(el);
+            });
+
+            msgEl.textContent = '';
+        })
+        .catch(function () {
+            select.innerHTML = '<option value="">' + <?= json_encode((string) __('-- Error loading options --')) ?> + '</option>';
+            msgEl.style.color = '#c00';
+            msgEl.textContent = <?= json_encode((string) __('Failed to load store/organization options. Please refresh the page.')) ?>;
+            btn.disabled = true;
+        });
+    }
+
+    select.addEventListener('change', function () {
+        btn.disabled = select.value === '';
+    });
+
+    loadStoreOrganizations();
+})();
+</script>
+<?php endif; ?>

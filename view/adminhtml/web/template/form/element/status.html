@@ -1,0 +1,51 @@
+<!-- Success states (green) -->
+<!-- ko if: value() == 'PUBLISHED' -->
+<span class="grid-severity-notice offer-form-status"><span class="offer-form-status">PUBLISHED</span></span>
+<!-- /ko -->
+<!-- ko if: value() == 'ACTIVE' || value() == 'active' -->
+<span class="grid-severity-notice offer-form-status"><span class="offer-form-status">ACTIVE</span></span>
+<!-- /ko -->
+<!-- ko if: value() == 'CREATED' -->
+<span class="grid-severity-notice offer-form-status"><span class="offer-form-status">CREATED</span></span>
+<!-- /ko -->
+
+<!-- Warning states (orange) -->
+<!-- ko if: value() == 'DRAFT' -->
+<span class="grid-severity-minor offer-form-status"><span class="offer-form-status">DRAFT</span></span>
+<!-- /ko -->
+<!-- ko if: value() == 'SENT' -->
+<span class="grid-severity-minor offer-form-status"><span class="offer-form-status">SENT</span></span>
+<!-- /ko -->
+<!-- ko if: value() == 'PENDING' -->
+<span class="grid-severity-minor offer-form-status"><span class="offer-form-status">PENDING</span></span>
+<!-- /ko -->
+<!-- ko if: value() == 'VALIDATION_FAILED' -->
+<span class="grid-severity-minor offer-form-status"><span class="offer-form-status">VALIDATION FAILED</span></span>
+<!-- /ko -->
+<!-- ko if: value() == 'UPDATED' -->
+<span class="grid-severity-minor offer-form-status"><span class="offer-form-status">UPDATED</span></span>
+<!-- /ko -->
+<!-- ko if: value() == 'REOPENED' -->
+<span class="grid-severity-minor offer-form-status"><span class="offer-form-status">REOPENED</span></span>
+<!-- /ko -->
+
+<!-- Error states (red) -->
+<!-- ko if: value() == 'REJECTED' -->
+<span class="grid-severity-critical offer-form-status"><span class="offer-form-status">REJECTED</span></span>
+<!-- /ko -->
+<!-- ko if: value() == 'EXPIRED' -->
+<span class="grid-severity-critical offer-form-status"><span class="offer-form-status">EXPIRED</span></span>
+<!-- /ko -->
+
+<!-- Default states (major) -->
+<!-- ko if: value() == 'CLOSED' -->
+<span class="grid-severity-major offer-form-status"><span class="offer-form-status">CLOSED</span></span>
+<!-- /ko -->
+<!-- ko if: value() == 'SOLDOUT' || value() == 'soldout' -->
+<span class="grid-severity-major offer-form-status"><span class="offer-form-status">SOLD OUT</span></span>
+<!-- /ko -->
+
+<!-- New/empty status (green) -->
+<!-- ko if: value() == '' || value() == 'new' -->
+<span class="grid-severity-notice offer-form-status"><span class="offer-form-status">NEW</span></span>
+<!-- /ko -->

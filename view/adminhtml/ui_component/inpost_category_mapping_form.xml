@@ -1,0 +1,329 @@
+<?xml version="1.0"?>
+<form xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">inpost_category_mapping_form.inpost_category_mapping_form_data_source</item>
+            <item name="deps" xsi:type="string">inpost_category_mapping_form.inpost_category_mapping_form_data_source</item>
+        </item>
+        <item name="label" xsi:type="string" translate="true">Category Information</item>
+        <item name="config" xsi:type="array">
+            <item name="dataScope" xsi:type="string">data</item>
+            <item name="namespace" xsi:type="string">inpost_category_mapping_form</item>
+        </item>
+        <item name="template" xsi:type="string">templates/form/collapsible</item>
+    </argument>
+    <settings>
+        <buttons>
+            <button name="save_and_continue" class="Inpost\VonHalsky\Block\Adminhtml\CategoryMapping\Edit\SaveAndContinueButton"/>
+        </buttons>
+        <namespace>inpost_category_mapping_form</namespace>
+        <dataScope>data</dataScope>
+        <deps>
+            <dep>inpost_category_mapping_form.inpost_category_mapping_form_data_source</dep>
+        </deps>
+    </settings>
+    <dataSource name="inpost_category_mapping_form_data_source">
+        <argument name="data" xsi:type="array">
+            <item name="js_config" xsi:type="array">
+                <item name="component" xsi:type="string">Magento_Ui/js/form/provider</item>
+            </item>
+        </argument>
+        <settings>
+            <submitUrl path="inpost_vonhalsky/categorymapping/save"/>
+        </settings>
+        <dataProvider class="Inpost\VonHalsky\Model\CategoryMapping\DataProvider" name="inpost_category_mapping_form_data_source">
+            <settings>
+                <requestFieldName>id</requestFieldName>
+                <primaryFieldName>entity_id</primaryFieldName>
+            </settings>
+        </dataProvider>
+    </dataSource>
+
+    <fieldset name="general" sortOrder="10">
+        <settings>
+            <collapsible>true</collapsible>
+            <opened>true</opened>
+            <label translate="true">General Information</label>
+        </settings>
+        <field name="is_active" formElement="checkbox" sortOrder="10">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">category_mapping</item>
+                    <item name="default" xsi:type="number">1</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>boolean</dataType>
+                <label translate="true">Enable Category</label>
+                <dataScope>is_active</dataScope>
+                <disabled>true</disabled>
+            </settings>
+            <formElements>
+                <checkbox>
+                    <settings>
+                        <valueMap>
+                            <map name="false" xsi:type="number">0</map>
+                            <map name="true" xsi:type="number">1</map>
+                        </valueMap>
+                        <prefer>toggle</prefer>
+                    </settings>
+                </checkbox>
+            </formElements>
+        </field>
+        <field name="name" formElement="input" sortOrder="20">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">category_mapping</item>
+                </item>
+            </argument>
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">Category Name</label>
+                <dataScope>name</dataScope>
+                <disabled>true</disabled>
+            </settings>
+        </field>
+        <field name="description" formElement="textarea" sortOrder="30">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">category_mapping</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Category Description</label>
+                <dataScope>description</dataScope>
+                <disabled>true</disabled>
+            </settings>
+            <formElements>
+                <textarea>
+                    <settings>
+                        <rows>5</rows>
+                        <cols>15</cols>
+                    </settings>
+                </textarea>
+            </formElements>
+        </field>
+        <field name="inpost_category_id" formElement="input" sortOrder="40">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">category_mapping</item>
+                </item>
+            </argument>
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">InPost Category ID</label>
+                <dataScope>inpost_category_id</dataScope>
+                <disabled>true</disabled>
+            </settings>
+        </field>
+        <field name="parent_id" formElement="select" sortOrder="50">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">category_mapping</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Parent Category</label>
+                <dataScope>parent_id</dataScope>
+                <disabled>true</disabled>
+            </settings>
+            <formElements>
+                <select>
+                    <settings>
+                        <options class="Inpost\VonHalsky\Model\CategoryMapping\Options"/>
+                        <caption translate="true">-- Please Select --</caption>
+                    </settings>
+                </select>
+            </formElements>
+        </field>
+        <!-- Hidden: level - internal hierarchy calculation, auto-managed by API sync -->
+        <field name="level" formElement="input" sortOrder="70">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">category_mapping</item>
+                    <item name="visible" xsi:type="boolean">false</item>
+                </item>
+            </argument>
+            <settings>
+                <validation>
+                    <rule name="validate-number" xsi:type="boolean">true</rule>
+                    <rule name="validate-zero-or-greater" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>number</dataType>
+                <label translate="true">Level</label>
+                <dataScope>level</dataScope>
+                <disabled>true</disabled>
+            </settings>
+        </field>
+        <!-- Hidden: is_leaf - internal technical flag, determines if category can have product mappings -->
+        <field name="is_leaf" formElement="select" sortOrder="75">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">category_mapping</item>
+                    <item name="visible" xsi:type="boolean">false</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>select</dataType>
+                <label translate="true">Is Leaf</label>
+                <dataScope>is_leaf</dataScope>
+                <disabled>true</disabled>
+            </settings>
+            <formElements>
+                <select>
+                    <settings>
+                        <options class="Magento\Config\Model\Config\Source\Yesno"/>
+                    </settings>
+                </select>
+            </formElements>
+        </field>
+        <!-- Hidden: sort_order - internal ordering field, not user-relevant -->
+        <field name="sort_order" formElement="input" sortOrder="80">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">category_mapping</item>
+                    <item name="visible" xsi:type="boolean">false</item>
+                </item>
+            </argument>
+            <settings>
+                <validation>
+                    <rule name="validate-number" xsi:type="boolean">true</rule>
+                    <rule name="validate-zero-or-greater" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>number</dataType>
+                <label translate="true">Sort Order</label>
+                <dataScope>sort_order</dataScope>
+                <disabled>true</disabled>
+            </settings>
+        </field>
+        <field name="language" formElement="select" sortOrder="90">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">category_mapping</item>
+                </item>
+            </argument>
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">Language</label>
+                <dataScope>language</dataScope>
+                <disabled>true</disabled>
+            </settings>
+            <formElements>
+                <select>
+                    <settings>
+                        <options>
+                            <option name="pl" xsi:type="array">
+                                <item name="value" xsi:type="string">pl</item>
+                                <item name="label" xsi:type="string">Polish</item>
+                            </option>
+                            <option name="en" xsi:type="array">
+                                <item name="value" xsi:type="string">en</item>
+                                <item name="label" xsi:type="string">English</item>
+                            </option>
+                        </options>
+                        <caption translate="true">-- Please Select --</caption>
+                    </settings>
+                </select>
+            </formElements>
+        </field>
+        <field name="magento_categories" formElement="select" sortOrder="100">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">category_mapping</item>
+                    <item name="componentType" xsi:type="string">field</item>
+                    <item name="template" xsi:type="string">ui/form/field</item>
+                    <item name="component" xsi:type="string">Inpost_VonHalsky/js/form/element/category-tree</item>
+                    <item name="elementTmpl" xsi:type="string">ui/grid/filters/elements/ui-select</item>
+                    <item name="formElement" xsi:type="string">select</item>
+                    <item name="chipsEnabled" xsi:type="boolean">true</item>
+                    <item name="filterOptions" xsi:type="boolean">true</item>
+                    <item name="levelsVisibility" xsi:type="number">1</item>
+                    <item name="multiple" xsi:type="boolean">true</item>
+                    <item name="disableLabel" xsi:type="boolean">true</item>
+                    <item name="openLevelsUpTo" xsi:type="number">0</item>
+                    <item name="expandToSelected" xsi:type="boolean">true</item>
+                    <item name="visible" xsi:type="boolean">false</item>
+                    <item name="imports" xsi:type="array">
+                        <item name="visible" xsi:type="string">${ $.provider }:data.is_leaf_bool</item>
+                    </item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Magento Categories</label>
+                <dataScope>magento_categories</dataScope>
+            </settings>
+            <formElements>
+                <select>
+                    <settings>
+                        <options class="Inpost\VonHalsky\Ui\Component\Form\Categories\Options"/>
+                    </settings>
+                </select>
+            </formElements>
+        </field>
+    </fieldset>
+
+    <fieldset name="attribute_mapping" sortOrder="15">
+        <settings>
+            <collapsible>true</collapsible>
+            <opened>true</opened>
+            <label translate="true">InPost Attribute Mapping</label>
+            <imports>
+                <link name="visible">${ $.provider }:data.is_leaf_bool</link>
+            </imports>
+        </settings>
+        <insertListing name="inpost_attribute_mapping_listing">
+            <settings>
+                <dataScope>inpost_attribute_mapping_listing</dataScope>
+                <autoRender>false</autoRender>
+                <ns>inpost_attribute_mapping_listing</ns>
+                <externalProvider>inpost_attribute_mapping_listing.inpost_attribute_mapping_listing_data_source</externalProvider>
+                <exports>
+                    <link name="id">${ $.externalProvider }:params.id</link>
+                </exports>
+                <imports>
+                    <link name="id">${ $.provider }:data.entity_id</link>
+                    <link name="render">${ $.provider }:data.is_leaf_bool</link>
+                </imports>
+            </settings>
+        </insertListing>
+    </fieldset>
+
+    <fieldset name="products_in_category" sortOrder="20">
+        <settings>
+            <collapsible>true</collapsible>
+            <opened>true</opened>
+            <label translate="true">Products in Category</label>
+            <imports>
+                <link name="visible">${ $.provider }:data.is_leaf_bool</link>
+            </imports>
+        </settings>
+        <insertListing name="category_products_listing">
+            <settings>
+                <dataScope>category_products_listing</dataScope>
+                <autoRender>false</autoRender>
+                <ns>inpost_category_products_listing</ns>
+                <externalProvider>inpost_category_products_listing.inpost_category_products_listing_data_source</externalProvider>
+                <exports>
+                    <link name="id">${ $.externalProvider }:params.id</link>
+                </exports>
+                <imports>
+                    <link name="id">${ $.provider }:data.entity_id</link>
+                    <link name="render">${ $.provider }:data.is_leaf_bool</link>
+                </imports>
+            </settings>
+        </insertListing>
+    </fieldset>
+</form>

@@ -1,0 +1,53 @@
+{
+    "name": "inpost/module-von-halsky",
+    "description": "VonHalsky integration module for Magento 2.4.x (PHP 8.1+)",
+    "type": "magento2-module",
+    "version": "1.0.0",
+    "license": [
+        "OSL-3.0",
+        "AFL-3.0"
+    ],
+    "authors": [
+        {
+            "name": "Piotr Francuz",
+            "email": "pfrancuz@sii.pl"
+        },
+        {
+            "name": "Marcin Bach",
+            "email": "mbach@sii.pl"
+        }
+    ],
+    "require": {
+        "php": "^8.1",
+        "magento/framework": "103.*",
+        "magento/module-backend": "102.*",
+        "magento/module-ui": "101.*",
+        "magento/module-store": "101.*",
+        "magento/module-config": "101.*",
+        "magento/module-catalog": "104.*",
+        "league/oauth2-client": "^2.7",
+        "inpostapi/inpost-vonhalsky-api-sdk-php": "^1.0"
+    },
+    "suggest": {
+        "smartmage/inpost": "Adds InPost Paczkomat/Courier shipping methods and ShipX parcel generation. When installed, accepted marketplace orders can be mapped to InPost carriers and have their ShipX shipment created automatically (see Stores > Config > InPost > Delivery Method Mapping)."
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "Inpost\\VonHalsky\\": ""
+        }
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.64",
+        "phpstan/phpstan": "^1.11",
+        "rector/rector": "^1.1"
+    },
+    "scripts": {
+        "lint": "php-cs-fixer fix --dry-run --diff",
+        "fix": "php-cs-fixer fix",
+        "stan": "phpstan analyse -c phpstan.neon",
+        "rector": "rector process --config rector.php"
+    }
+}

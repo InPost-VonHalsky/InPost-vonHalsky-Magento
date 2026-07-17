@@ -1,0 +1,46 @@
+<?php
+/**
+ * @var $block \Inpost\VonHalsky\Block\Adminhtml\Orders\View
+ */
+$order = $block->getOrder();
+?>
+
+<div class="page-actions-buttons">
+    <button type="button"
+            class="action-default scalable back"
+            onclick="setLocation('<?= $block->escapeUrl($block->getBackUrl()) ?>')"
+            title="<?= $block->escapeHtmlAttr(__('Back')) ?>">
+        <span><?= $block->escapeHtml(__('Back')) ?></span>
+    </button>
+
+    <?php if ($order && $order->getMagentoOrderId()): ?>
+        <button type="button"
+                class="action-primary scalable"
+                onclick="setLocation('<?= $block->escapeUrl($block->getViewMagentoOrderUrl()) ?>')"
+                title="<?= $block->escapeHtmlAttr(__('View Magento Order')) ?>">
+            <span><?= $block->escapeHtml(__('View Magento Order')) ?></span>
+        </button>
+    <?php endif; ?>
+</div>
+
+<div class="page-main-actions">
+    <div class="page-actions">
+        <!-- Additional actions can go here -->
+    </div>
+</div>
+
+<div class="admin__page-section-title">
+    <span class="title"><?= $block->escapeHtml(__('InPost Order Information')) ?></span>
+</div>
+
+<?php if ($order): ?>
+    <div class="inpost-order-view-container">
+        <?= $block->getChildHtml('order_info') ?>
+        <?= $block->getChildHtml('order_items') ?>
+        <?= $block->getChildHtml('order_events') ?>
+    </div>
+<?php else: ?>
+    <div class="message message-error error">
+        <div><?= $block->escapeHtml(__('Unable to load order information.')) ?></div>
+    </div>
+<?php endif; ?>

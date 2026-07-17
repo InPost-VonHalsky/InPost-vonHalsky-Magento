@@ -1,0 +1,265 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+
+    <preference for="Inpost\VonHalsky\Api\GetOfferListInterface" type="Inpost\VonHalsky\Model\GetOfferList"/>
+
+    <!-- Repository Interface Implementation -->
+    <preference for="Inpost\VonHalsky\Api\CategoryMappingRepositoryInterface"
+                type="Inpost\VonHalsky\Model\CategoryMappingRepository" />
+    <preference for="Inpost\VonHalsky\Api\Data\CategoryMappingInterface"
+                type="Inpost\VonHalsky\Model\CategoryMapping" />
+    <preference for="Inpost\VonHalsky\Api\Data\CategoryMappingSearchResultsInterface"
+                type="Inpost\VonHalsky\Model\CategoryMappingSearchResults" />
+
+    <!-- OfferGpsr Repository -->
+    <preference for="Inpost\VonHalsky\Api\OfferGpsrRepositoryInterface"
+                type="Inpost\VonHalsky\Model\OfferGpsrRepository" />
+    <preference for="Inpost\VonHalsky\Api\Data\OfferGpsrInterface"
+                type="Inpost\VonHalsky\Model\OfferGpsr" />
+
+    <!-- Debug Logger for extended logging to var/log/inpost_debug.log -->
+    <type name="Inpost\VonHalsky\Logger\Handler\Debug">
+        <arguments>
+            <argument name="filesystem" xsi:type="object">Magento\Framework\Filesystem\Driver\File</argument>
+        </arguments>
+    </type>
+    <type name="Inpost\VonHalsky\Logger\DebugLogger">
+        <arguments>
+            <argument name="name" xsi:type="string">inpost_debug</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="debug" xsi:type="object">Inpost\VonHalsky\Logger\Handler\Debug</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <!-- Add factory type hints for proper DI -->
+    <type name="Inpost\VonHalsky\Model\CategoryMappingRepository">
+        <arguments>
+            <argument name="categoryMappingFactory" xsi:type="object">Inpost\VonHalsky\Api\Data\CategoryMappingInterfaceFactory</argument>
+            <argument name="searchResultsFactory" xsi:type="object">Inpost\VonHalsky\Api\Data\CategoryMappingSearchResultsInterfaceFactory</argument>
+        </arguments>
+    </type>
+
+
+    <!-- Configure CategorySyncService -->
+    <type name="Inpost\VonHalsky\Service\Sync\CategorySyncService">
+        <arguments>
+            <argument name="categoriesService" xsi:type="object">Inpost\VonHalsky\Service\Api\CategoriesService</argument>
+            <argument name="categoryMappingFactory" xsi:type="object">Inpost\VonHalsky\Model\CategoryMappingFactory</argument>
+            <argument name="categoryMappingResource" xsi:type="object">Inpost\VonHalsky\Model\ResourceModel\CategoryMapping</argument>
+            <argument name="attributeSyncService" xsi:type="object">Inpost\VonHalsky\Service\Sync\AttributeSyncService</argument>
+            <argument name="logger" xsi:type="object">Psr\Log\LoggerInterface</argument>
+        </arguments>
+    </type>
+
+    <!-- Configure AttributeSyncService -->
+    <type name="Inpost\VonHalsky\Service\Sync\AttributeSyncService">
+        <arguments>
+            <argument name="categoriesService" xsi:type="object">Inpost\VonHalsky\Service\Api\CategoriesService</argument>
+            <argument name="attributeFactory" xsi:type="object">Inpost\VonHalsky\Model\AttributeFactory</argument>
+            <argument name="attributeResource" xsi:type="object">Inpost\VonHalsky\Model\ResourceModel\Attribute</argument>
+            <argument name="categoryAttributeFactory" xsi:type="object">Inpost\VonHalsky\Model\CategoryAttributeFactory</argument>
+            <argument name="categoryAttributeResource" xsi:type="object">Inpost\VonHalsky\Model\ResourceModel\CategoryAttribute</argument>
+            <argument name="dictionaryFactory" xsi:type="object">Inpost\VonHalsky\Model\AttributeDictionaryFactory</argument>
+            <argument name="dictionaryResource" xsi:type="object">Inpost\VonHalsky\Model\ResourceModel\AttributeDictionary</argument>
+            <argument name="logger" xsi:type="object">Psr\Log\LoggerInterface</argument>
+        </arguments>
+    </type>
+
+    <!-- Configure EventSyncService -->
+    <type name="Inpost\VonHalsky\Service\Sync\EventSyncService">
+        <arguments>
+            <argument name="offersService" xsi:type="object">Inpost\VonHalsky\Service\Api\OffersService</argument>
+            <argument name="ordersService" xsi:type="object">Inpost\VonHalsky\Service\Api\OrdersService</argument>
+            <argument name="offerEventFactory" xsi:type="object">Inpost\VonHalsky\Model\OfferEventFactory</argument>
+            <argument name="orderEventFactory" xsi:type="object">Inpost\VonHalsky\Model\OrderEventFactory</argument>
+            <argument name="offerEventResource" xsi:type="object">Inpost\VonHalsky\Model\ResourceModel\OfferEvent</argument>
+            <argument name="orderEventResource" xsi:type="object">Inpost\VonHalsky\Model\ResourceModel\OrderEvent</argument>
+            <argument name="logger" xsi:type="object">Psr\Log\LoggerInterface</argument>
+        </arguments>
+    </type>
+
+    <!-- Configure HttpClientFactory with DebugLogger for centralized API logging -->
+    <type name="Inpost\VonHalsky\Service\Api\HttpClientFactory">
+        <arguments>
+            <argument name="debugLogger" xsi:type="object">Inpost\VonHalsky\Logger\DebugLogger</argument>
+        </arguments>
+    </type>
+
+    <!-- Configure API Services with HttpClientFactory for test mode support -->
+    <type name="Inpost\VonHalsky\Service\Api\OrdersService">
+        <arguments>
+            <argument name="httpClientFactory" xsi:type="object">Inpost\VonHalsky\Service\Api\HttpClientFactory</argument>
+        </arguments>
+    </type>
+
+    <type name="Inpost\VonHalsky\Service\Api\OffersService">
+        <arguments>
+            <argument name="attributeTransformer" xsi:type="object">Inpost\VonHalsky\Service\Api\OfferAttributeTransformer</argument>
+            <argument name="httpClientFactory" xsi:type="object">Inpost\VonHalsky\Service\Api\HttpClientFactory</argument>
+            <argument name="debugLogger" xsi:type="object">Inpost\VonHalsky\Logger\DebugLogger</argument>
+        </arguments>
+    </type>
+
+    <type name="Inpost\VonHalsky\Service\Offer\SendOfferService">
+        <arguments>
+            <argument name="debugLogger" xsi:type="object">Inpost\VonHalsky\Logger\DebugLogger</argument>
+        </arguments>
+    </type>
+
+    <type name="Inpost\VonHalsky\Service\Api\CategoriesService">
+        <arguments>
+            <argument name="httpClientFactory" xsi:type="object">Inpost\VonHalsky\Service\Api\HttpClientFactory</argument>
+        </arguments>
+    </type>
+
+<!-- Note: All order-related service classes use auto-wiring for dependency injection.
+         No explicit configuration needed as they only use standard Magento interfaces and proper namespaces. -->
+
+    <!-- Configure data provider for form -->
+    <type name="Inpost\VonHalsky\Model\CategoryMapping\DataProvider">
+        <arguments>
+            <argument name="collectionFactory" xsi:type="object">Inpost\VonHalsky\Model\ResourceModel\CategoryMapping\CollectionFactory</argument>
+        </arguments>
+    </type>
+
+    <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
+        <arguments>
+            <argument name="collections" xsi:type="array">
+                <item name="inpost_category_mapping_listing_data_source" xsi:type="string">Inpost\VonHalsky\Model\ResourceModel\CategoryMapping\Grid\Collection</item>
+                <item name="inpost_category_products_listing_data_source" xsi:type="string">CategoryProductsCollection</item>
+                <item name="inpost_attribute_mapping_listing_data_source" xsi:type="string">AttributeMappingCollection</item>
+                <item name="inpost_offer_listing_data_source" xsi:type="string">OfferCollection</item>
+                <item name="inpost_offer_form_data_source" xsi:type="string">OfferCollection</item>
+                <item name="inpost_offer_events_listing_data_source" xsi:type="string">EventCollection</item>
+                <item name="inpost_orders_grid_data_source" xsi:type="string">InpostOrdersCollection</item>
+            </argument>
+        </arguments>
+    </type>
+    <virtualType name="OfferCollection" type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">inpost_offer</argument>
+            <argument name="resourceModel" xsi:type="string">Inpost\VonHalsky\Model\ResourceModel\Offer</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="EventCollection" type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">inpost_offer_event</argument>
+            <argument name="resourceModel" xsi:type="string">Inpost\VonHalsky\Model\ResourceModel\OfferEvent</argument>
+        </arguments>
+    </virtualType>
+
+    <!-- Configure AttributeOptionsProvider interface implementation -->
+    <preference for="Inpost\VonHalsky\Api\AttributeOptionsProviderInterface"
+                type="Inpost\VonHalsky\Model\AttributeOptionsProvider" />
+
+
+    <!-- Fix DI for SyncCategoriesCommand - explicit parameter types to avoid auto-wiring issues -->
+    <type name="Inpost\VonHalsky\Console\Command\SyncCategoriesCommand">
+        <arguments>
+            <argument name="categorySyncService" xsi:type="object">Inpost\VonHalsky\Service\Sync\CategorySyncService</argument>
+            <argument name="config" xsi:type="object">Inpost\VonHalsky\Helper\Config</argument>
+            <argument name="logger" xsi:type="object">Psr\Log\LoggerInterface</argument>
+        </arguments>
+    </type>
+
+    <!-- DI for SyncAttributesWorkerCommand -->
+    <type name="Inpost\VonHalsky\Console\Command\SyncAttributesWorkerCommand">
+        <arguments>
+            <argument name="attributeSyncService" xsi:type="object">Inpost\VonHalsky\Service\Sync\AttributeSyncService</argument>
+            <argument name="categoryMappingFactory" xsi:type="object">Inpost\VonHalsky\Model\CategoryMappingFactory</argument>
+            <argument name="categoryMappingResource" xsi:type="object">Inpost\VonHalsky\Model\ResourceModel\CategoryMapping</argument>
+            <argument name="logger" xsi:type="object">Psr\Log\LoggerInterface</argument>
+        </arguments>
+    </type>
+
+    <!-- DI for SyncCommandsCommand (async command-status testing CLI) -->
+    <type name="Inpost\VonHalsky\Console\Command\SyncCommandsCommand">
+        <arguments>
+            <argument name="offersService" xsi:type="object">Inpost\VonHalsky\Service\Api\OffersService</argument>
+            <argument name="offerCollectionFactory" xsi:type="object">Inpost\VonHalsky\Model\ResourceModel\Offer\CollectionFactory</argument>
+            <argument name="syncPendingCommands" xsi:type="object">Inpost\VonHalsky\Cron\SyncPendingCommands</argument>
+        </arguments>
+    </type>
+
+    <type name="Magento\Framework\Console\CommandListInterface">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="inpost_sync_categories" xsi:type="object">Inpost\VonHalsky\Console\Command\SyncCategoriesCommand</item>
+                <item name="inpost_sync_attributes_worker" xsi:type="object">Inpost\VonHalsky\Console\Command\SyncAttributesWorkerCommand</item>
+                <item name="inpost_sync_events" xsi:type="object">Inpost\VonHalsky\Console\Command\SyncEventsCommand</item>
+<item name="inpost_sync_orders_command" xsi:type="object">Inpost\VonHalsky\Console\Command\SyncOrdersCommand</item>
+                <item name="inpost_run_sync_orders" xsi:type="object">Inpost\VonHalsky\Console\Command\RunSyncOrders</item>
+                <item name="inpost_status" xsi:type="object">Inpost\VonHalsky\Console\Command\StatusCommand</item>
+                <item name="inpost_sync_attributes" xsi:type="object">Inpost\VonHalsky\Console\Command\SyncAttributesCommand</item>
+                <item name="inpost_sync_organizations" xsi:type="object">Inpost\VonHalsky\Console\Command\SyncOrganizationsCommand</item>
+                <item name="inpost_send_offer" xsi:type="object">Inpost\VonHalsky\Console\Command\SendOfferCommand</item>
+                <item name="inpost_refresh_offer" xsi:type="object">Inpost\VonHalsky\Console\Command\RefreshOfferCommand</item>
+                <item name="inpost_test_attachment_lifecycle" xsi:type="object">Inpost\VonHalsky\Console\Command\TestAttachmentLifecycleCommand</item>
+                <item name="inpost_test_category_depth" xsi:type="object">Inpost\VonHalsky\Console\Command\TestCategoryDepthCommand</item>
+                <item name="inpost_command_sync" xsi:type="object">Inpost\VonHalsky\Console\Command\SyncCommandsCommand</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <!-- Grid Collection for CategoryMapping listing -->
+    <virtualType name="Inpost\VonHalsky\Model\ResourceModel\CategoryMapping\Grid\Collection" type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">inpost_category_mapping</argument>
+            <argument name="resourceModel" xsi:type="string">Inpost\VonHalsky\Model\ResourceModel\CategoryMapping</argument>
+        </arguments>
+    </virtualType>
+
+    <!-- Virtual type for CategoryProducts collection -->
+    <virtualType name="CategoryProductsCollection" type="Magento\Catalog\Model\ResourceModel\Product\Collection">
+    </virtualType>
+
+    <!-- Virtual type for AttributeMapping collection -->
+    <virtualType name="AttributeMappingCollection" type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">inpost_category_attribute</argument>
+            <argument name="resourceModel" xsi:type="string">Inpost\VonHalsky\Model\ResourceModel\CategoryAttribute</argument>
+        </arguments>
+    </virtualType>
+
+    <!-- Virtual type for InpostOrders collection - shows Magento orders that have InPost events -->
+    <virtualType name="InpostOrdersCollection" type="Inpost\VonHalsky\Model\ResourceModel\InpostOrdersGrid\Collection">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">sales_order</argument>
+            <argument name="resourceModel" xsi:type="string">Magento\Sales\Model\ResourceModel\Order</argument>
+        </arguments>
+    </virtualType>
+
+    <!-- Plugins to disable email sending for InPost orders -->
+    <type name="Magento\Sales\Model\Order\Email\Sender\OrderSender">
+        <plugin name="inpost_disable_order_email" type="Inpost\VonHalsky\Plugin\DisableInPostOrderEmailsPlugin" />
+    </type>
+
+    <type name="Magento\Sales\Model\Order\Email\Sender\InvoiceSender">
+        <plugin name="inpost_disable_invoice_email" type="Inpost\VonHalsky\Plugin\DisableInPostOrderEmailsPlugin" />
+    </type>
+
+    <type name="Magento\Sales\Model\Order\Email\Sender\ShipmentSender">
+        <plugin name="inpost_disable_shipment_email" type="Inpost\VonHalsky\Plugin\DisableInPostOrderEmailsPlugin" />
+    </type>
+
+    <type name="Magento\Sales\Model\Order\Email\Sender\CreditmemoSender">
+        <plugin name="inpost_disable_creditmemo_email" type="Inpost\VonHalsky\Plugin\DisableInPostOrderEmailsPlugin" />
+    </type>
+
+    <type name="Magento\Sales\Model\Order\Email\Sender\OrderCommentSender">
+        <plugin name="inpost_disable_order_comment_email" type="Inpost\VonHalsky\Plugin\DisableInPostOrderEmailsPlugin" />
+    </type>
+
+    <!-- Plugin to fix admin notification when email is blocked -->
+    <type name="Magento\Sales\Controller\Adminhtml\Order\Email">
+        <plugin name="inpost_fix_email_notification" type="Inpost\VonHalsky\Plugin\OrderEmailControllerPlugin" sortOrder="100" />
+    </type>
+
+    <!-- Add InPost Offer ID to order item name -->
+    <type name="Magento\Sales\Model\Order\Item">
+        <plugin name="inpost_add_offer_id_to_name" type="Inpost\VonHalsky\Plugin\Sales\Order\Item\AddInpostOfferIdToName" />
+    </type>
+
+</config>

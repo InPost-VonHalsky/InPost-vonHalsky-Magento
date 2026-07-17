@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <!-- Trigger category import when InPost API configuration is saved -->
+    <event name="admin_system_config_changed_section_inpost_vonhalsky">
+        <observer name="inpost_trigger_category_import_on_api_config"
+                  instance="Inpost\VonHalsky\Observer\TriggerCategoryImportOnApiConfig"/>
+    </event>
+</config>

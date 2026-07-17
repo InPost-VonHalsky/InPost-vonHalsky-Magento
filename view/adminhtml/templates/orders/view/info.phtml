@@ -1,0 +1,134 @@
+<?php
+/**
+ * @var $block \Inpost\VonHalsky\Block\Adminhtml\Orders\View\Info
+ */
+$order = $block->getOrder();
+if (!$order) {
+    return;
+}
+
+$address  = $block->getBuyerAddress();
+$delivery = $block->getDeliveryInfo();
+?>
+
+<div class="inpost-order-columns">
+<div class="admin__page-section-item order-information">
+    <div class="admin__page-section-item-title">
+        <span class="title"><?= $block->escapeHtml(__('Order Information')) ?></span>
+    </div>
+    <div class="admin__page-section-item-content">
+        <table class="admin__table-secondary">
+            <tbody>
+                <tr>
+                    <th><?= $block->escapeHtml(__('InPost Order ID')) ?></th>
+                    <td>
+                        <strong><?= $block->escapeHtml($order->getInpostOrderId()) ?></strong>
+                    </td>
+                </tr>
+                <tr>
+                    <th><?= $block->escapeHtml(__('Status')) ?></th>
+                    <td>
+                        <?= /* @noEscape */ $block->getStatusLabel($order->getStatus()) ?>
+                    </td>
+                </tr>
+                <tr>
+                    <th><?= $block->escapeHtml(__('Total Amount')) ?></th>
+                    <td>
+                        <strong><?= $block->escapeHtml($block->formatPrice($order->getTotalAmount(), $order->getTotalCurrency())) ?></strong>
+                    </td>
+                </tr>
+                <tr>
+                    <th><?= $block->escapeHtml(__('Items Count')) ?></th>
+                    <td><?= $block->escapeHtml($order->getItemsCount() ?? '-') ?></td>
+                </tr>
+                <?php if ($block->getShippingCost() !== null): ?>
+                    <tr>
+                        <th><?= $block->escapeHtml(__('Shipping Cost')) ?></th>
+                        <td><?= $block->escapeHtml($block->getShippingCost()) ?></td>
+                    </tr>
+                <?php endif; ?>
+                <tr>
+                    <th><?= $block->escapeHtml(__('Created At')) ?></th>
+                    <td><?= $block->escapeHtml($block->formatInpostDate($order->getCreatedAt())) ?></td>
+                </tr>
+                <tr>
+                    <th><?= $block->escapeHtml(__('Updated At')) ?></th>
+                    <td><?= $block->escapeHtml($block->formatInpostDate($order->getUpdatedAt())) ?></td>
+                </tr>
+                <tr>
+                    <th><?= $block->escapeHtml(__('Last Sync')) ?></th>
+                    <td><?= $block->escapeHtml($block->formatInpostDate($order->getSyncedAt())) ?></td>
+                </tr>
+                <?php if ($order->getMagentoOrderId()): ?>
+                    <tr>
+                        <th><?= $block->escapeHtml(__('Magento Order')) ?></th>
+                        <td>
+                            <a href="<?= $block->escapeUrl($block->getUrl('sales/order/view', ['order_id' => $order->getMagentoOrderId()])) ?>">
+                                <?= $block->escapeHtml(__('View Order #%1', $order->getMagentoOrderId())) ?>
+                            </a>
+                        </td>
+                    </tr>
+                <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="admin__page-section-item order-buyer-information">
+    <div class="admin__page-section-item-title">
+        <span class="title"><?= $block->escapeHtml(__('Buyer Information')) ?></span>
+    </div>
+    <div class="admin__page-section-item-content">
+        <table class="admin__table-secondary">
+            <tbody>
+                <tr>
+                    <th><?= $block->escapeHtml(__('Buyer Name')) ?></th>
+                    <td><?= $block->escapeHtml($block->getBuyerFullName()) ?></td>
+                </tr>
+                <tr>
+                    <th><?= $block->escapeHtml(__('Email')) ?></th>
+                    <td>
+                        <?php if ($order->getBuyerEmail()): ?>
+                            <a href="mailto:<?= $block->escapeHtmlAttr($order->getBuyerEmail()) ?>">
+                                <?= $block->escapeHtml($order->getBuyerEmail()) ?>
+                            </a>
+                        <?php else: ?>
+                            -
+                        <?php endif; ?>
+                    </td>
+                </tr>
+                <?php if (!empty($delivery['deliveryType'])): ?>
+                    <tr>
+                        <th><?= $block->escapeHtml(__('Delivery Type')) ?></th>
+                        <td><?= $block->escapeHtml($delivery['deliveryType']) ?></td>
+                    </tr>
+                <?php endif; ?>
+                <?php if (!empty($delivery['name'])): ?>
+                    <tr>
+                        <th><?= $block->escapeHtml(__('APM / Delivery Point')) ?></th>
+                        <td><strong><?= $block->escapeHtml($delivery['name']) ?></strong></td>
+                    </tr>
+                <?php endif; ?>
+                <?php if (!empty($delivery['deliveryPoint'])): ?>
+                    <tr>
+                        <th><?= $block->escapeHtml(__('Pickup Point ID')) ?></th>
+                        <td><strong><?= $block->escapeHtml($delivery['deliveryPoint']) ?></strong></td>
+                    </tr>
+                <?php endif; ?>
+                <?php if (!empty($address)): ?>
+                    <tr>
+                        <th><?= $block->escapeHtml(__('Delivery Address')) ?></th>
+                        <td><?= $block->escapeHtml($block->formatAddress($address)) ?></td>
+                    </tr>
+                    <?php if (!empty($address['phone'])): ?>
+                        <tr>
+                            <th><?= $block->escapeHtml(__('Phone')) ?></th>
+                            <td><?= $block->escapeHtml($address['phone']) ?></td>
+                        </tr>
+                    <?php endif; ?>
+                <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>

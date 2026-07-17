@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <title>Edit InPost Category Mapping</title>
+        <css src="Inpost_VonHalsky::css/category-tree.css"/>
+    </head>
+    <body>
+        <referenceContainer name="content">
+            <container name="category_mapping_index_container" htmlTag="div" htmlClass="categories-tree-index">
+                <container name="category_mapping_tree_container" htmlTag="div" htmlClass="categories-tree-container">
+                    <block class="Inpost\VonHalsky\Block\Adminhtml\CategoryMapping\Tree" name="category_mapping.tree" template="Inpost_VonHalsky::categorymapping/tree.phtml">
+                        <arguments>
+                            <argument name="use_ajax" xsi:type="boolean">true</argument>
+                            <argument name="category_mapping_data" xsi:type="array">
+                                <item name="tree_id" xsi:type="string">inpost-category-tree</item>
+                                <item name="root_visible" xsi:type="boolean">false</item>
+                                <item name="expanded" xsi:type="boolean">true</item>
+                            </argument>
+                        </arguments>
+                    </block>
+                </container>
+                <container name="category_mapping_edit_container" htmlTag="div" htmlClass="categories-content-container">
+                    <uiComponent name="inpost_category_mapping_form"/>
+                </container>
+            </container>
+        </referenceContainer>
+    </body>
+</page>

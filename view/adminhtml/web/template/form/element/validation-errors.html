@@ -1,0 +1,46 @@
+<!-- Validation Status Badge -->
+<!-- ko if: hasErrors() -->
+<div class="validation-status-badge">
+    <span class="grid-severity-notice critical"><span>Validation Errors</span></span>
+</div>
+<div class="admin__field-note" style="margin-top: 8px;">
+    <strong data-bind="i18n: 'Errors from InPost API'"></strong>
+</div>
+<div class="inpost-validation-errors-display" data-bind="html: getFormattedErrors()"></div>
+<!-- /ko -->
+
+<!-- ko if: !hasErrors() && getOfferStatus() === 'PUBLISHED' -->
+<div class="validation-status-badge">
+    <span class="grid-severity-notice notice"><span>Validation Passed</span></span>
+</div>
+<div class="admin__field-note validation-success" style="margin-top: 8px;">
+    <span data-bind="i18n: 'No validation errors - offer is valid'"></span>
+</div>
+<!-- /ko -->
+
+<!-- ko if: !hasErrors() && getOfferStatus() === 'SENT' -->
+<div class="validation-status-badge">
+    <span class="grid-severity-notice minor"><span>Validation Pending</span></span>
+</div>
+<div class="admin__field-note" style="margin-top: 8px; color: #d69e2e;">
+    <span data-bind="i18n: 'Offer sent to InPost, awaiting validation'"></span>
+</div>
+<!-- /ko -->
+
+<!-- ko if: !hasErrors() && !hasInpostOfferId() -->
+<div class="validation-status-badge">
+    <span class="grid-severity-notice minor"><span>Validation Pending</span></span>
+</div>
+<div class="admin__field-note" style="margin-top: 8px; color: #d69e2e;">
+    <span data-bind="i18n: 'Offer not yet sent to InPost'"></span>
+</div>
+<!-- /ko -->
+
+<!-- ko if: !hasErrors() && hasInpostOfferId() && getOfferStatus() !== 'PUBLISHED' && getOfferStatus() !== 'SENT' -->
+<div class="validation-status-badge">
+    <span class="grid-severity-notice minor"><span>Validation Pending</span></span>
+</div>
+<div class="admin__field-note" style="margin-top: 8px; color: #d69e2e;">
+    <span data-bind="i18n: 'Awaiting InPost validation'"></span>
+</div>
+<!-- /ko -->

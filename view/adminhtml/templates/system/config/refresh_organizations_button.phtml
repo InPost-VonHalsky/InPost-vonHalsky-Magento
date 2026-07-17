@@ -1,0 +1,26 @@
+<?php
+/**
+ * @var \Inpost\VonHalsky\Block\Adminhtml\System\Config\RefreshOrganizationsButton $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+?>
+
+<button type="button"
+        class="action-default scalable"
+        id="<?= $escaper->escapeHtmlAttr($block->getButtonId()) ?>"
+        data-mage-init='{
+            "Inpost_VonHalsky/js/refresh-organizations": {
+                "url": "<?= $escaper->escapeUrl($block->getAjaxUrl()) ?>",
+                "buttonId": "<?= $escaper->escapeJs($block->getButtonId()) ?>",
+                "resultContainerId": "<?= $escaper->escapeJs($block->getResultContainerId()) ?>",
+                "organizationDropdownId": "<?= $escaper->escapeJs($block->getOrganizationDropdownId()) ?>",
+                "buttonLabel": "<?= $escaper->escapeJs($block->getButtonLabel()) ?>",
+                "loadingLabel": "<?= $escaper->escapeJs($block->getLoadingLabel()) ?>"
+            }
+        }'>
+    <span><?= $escaper->escapeHtml($block->getButtonLabel()) ?></span>
+</button>
+
+<div id="<?= $escaper->escapeHtmlAttr($block->getResultContainerId()) ?>"
+     class="refresh-organizations-result">
+</div>

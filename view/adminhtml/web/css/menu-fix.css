@@ -1,0 +1,47 @@
+/**
+ * Fix admin menu item text wrapping and add InPost logo
+ * Prevents "VonHalsky" from displaying as unwrappable uppercase text
+ */
+
+/* Remove default Magento icon and add InPost logo */
+#menu-inpost-vonhalsky-root > a:before {
+    content: '' !important;
+    display: block;
+    background-image: url('../images/inpost-logo.png');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    width: 100%;
+    height: 2.2rem;
+    margin-bottom: 0.3rem;
+    font-size: 0 !important;
+}
+
+/* Target the VonHalsky menu item text */
+#menu-inpost-vonhalsky-root > a > span,
+#menu-inpost-vonhalsky-root > strong > span {
+    /* Prevent uppercase transformation */
+    text-transform: none !important;
+
+    /* Allow wrapping but don't break words */
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: normal;
+
+    /* Add hyphenation for better breaking */
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    -ms-hyphens: auto;
+}
+
+/* Alternative: target all menu items in the InPost section */
+[id^="menu-inpost-vonhalsky"] > a > span,
+[id^="menu-inpost-vonhalsky"] > strong > span {
+    text-transform: none !important;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: normal;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    -ms-hyphens: auto;
+}

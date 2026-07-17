@@ -1,0 +1,107 @@
+/**
+ * Custom styling for InPost Actions buttons in admin grid
+ */
+
+/* InPost Actions buttons container */
+.data-grid .col-inpost_actions .inpost-actions-buttons,
+.admin__data-grid-wrap .data-grid .col-inpost_actions .inpost-actions-buttons {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    align-items: stretch !important;
+}
+
+/* Base button styling with high specificity */
+.data-grid .col-inpost_actions .inpost-action-btn,
+.admin__data-grid-wrap .data-grid .col-inpost_actions .inpost-action-btn,
+.admin__data-grid-outer-wrap .data-grid .col-inpost_actions .inpost-action-btn {
+    padding: 6px 12px !important;
+    font-size: 12px !important;
+    border-radius: 3px !important;
+    cursor: pointer !important;
+    text-decoration: none !important;
+    display: inline-block !important;
+    text-align: center !important;
+    width: 80px !important;
+    box-sizing: border-box !important;
+    border: 1px solid !important;
+    font-weight: 500 !important;
+    line-height: 1.2 !important;
+    margin: 0 !important;
+}
+
+/* Accept button styling (green) with high specificity */
+.data-grid .col-inpost_actions .inpost-accept-btn,
+.admin__data-grid-wrap .data-grid .col-inpost_actions .inpost-accept-btn,
+.admin__data-grid-outer-wrap .data-grid .col-inpost_actions .inpost-accept-btn {
+    background-color: #28a745 !important;
+    color: white !important;
+    border-color: #28a745 !important;
+}
+
+.data-grid .col-inpost_actions .inpost-accept-btn:hover,
+.admin__data-grid-wrap .data-grid .col-inpost_actions .inpost-accept-btn:hover,
+.admin__data-grid-outer-wrap .data-grid .col-inpost_actions .inpost-accept-btn:hover {
+    background-color: #218838 !important;
+    border-color: #1e7e34 !important;
+    color: white !important;
+}
+
+/* Decline button styling (red) with high specificity */
+.data-grid .col-inpost_actions .inpost-decline-btn,
+.admin__data-grid-wrap .data-grid .col-inpost_actions .inpost-decline-btn,
+.admin__data-grid-outer-wrap .data-grid .col-inpost_actions .inpost-decline-btn {
+    background-color: #dc3545 !important;
+    color: white !important;
+    border-color: #dc3545 !important;
+}
+
+.data-grid .col-inpost_actions .inpost-decline-btn:hover,
+.admin__data-grid-wrap .data-grid .col-inpost_actions .inpost-decline-btn:hover,
+.admin__data-grid-outer-wrap .data-grid .col-inpost_actions .inpost-decline-btn:hover {
+    background-color: #c82333 !important;
+    border-color: #bd2130 !important;
+    color: white !important;
+}
+
+/* Column width */
+.data-grid .col-inpost_actions,
+.admin__data-grid-wrap .data-grid .col-inpost_actions {
+    min-width: 120px !important;
+    width: 120px !important;
+}
+
+/* Center content in the column */
+.data-grid .col-inpost_actions .data-grid-cell-content,
+.admin__data-grid-wrap .data-grid .col-inpost_actions .data-grid-cell-content {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    padding: 8px 4px !important;
+}
+
+/* Center the buttons container */
+.data-grid .col-inpost_actions,
+.admin__data-grid-wrap .data-grid .col-inpost_actions {
+    text-align: center !important;
+}
+
+/* Additional overrides for button reset */
+.data-grid .col-inpost_actions button.inpost-action-btn,
+.admin__data-grid-wrap .data-grid .col-inpost_actions button.inpost-action-btn {
+    background-image: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+.data-grid .col-inpost_actions button.inpost-accept-btn,
+.admin__data-grid-wrap .data-grid .col-inpost_actions button.inpost-accept-btn {
+    background: #28a745 !important;
+    background-color: #28a745 !important;
+}
+
+.data-grid .col-inpost_actions button.inpost-decline-btn,
+.admin__data-grid-wrap .data-grid .col-inpost_actions button.inpost-decline-btn {
+    background: #dc3545 !important;
+    background-color: #dc3545 !important;
+}

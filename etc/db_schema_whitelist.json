@@ -1,0 +1,520 @@
+{
+    "inpost_offer": {
+        "column": {
+            "entity_id": true,
+            "inpost_offer_id": true,
+            "organization_id": true,
+            "store_id": true,
+            "created_at": true,
+            "updated_at": true,
+            "status": true,
+            "external_id": true,
+            "product_id": true,
+            "shipping_time": true,
+            "affiliation_product_url": true,
+            "post_sale_return_policy": true,
+            "post_sale_complaint_policy": true,
+            "language": true,
+            "synced_at": true,
+            "inpost_validation": true,
+            "inpost_validation_status": true,
+            "inpost_rejection_reasons": true,
+            "require_api_sync": true,
+            "last_api_sync_at": true,
+            "inpost_category_id": true,
+            "is_draft": true,
+            "inpost_command_id": true,
+            "command_status": true,
+            "command_retry_count": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "INPOST_OFFER_INPOST_OFFER_ID_UNIQUE": true,
+            "FK_INPOST_OFFER_STORE_ID": true,
+            "INPOST_OFFER_INPOST_OFFER_ID": true,
+            "INPOST_OFFER_STORE_ID_STORE_STORE_ID": true,
+            "INPOST_OFFER_PRODUCT_ID_CATALOG_PRODUCT_ENTITY_ENTITY_ID": true
+        },
+        "index": {
+            "INPOST_OFFER_ORGANIZATION_ID": true,
+            "INPOST_OFFER_EXTERNAL_ID": true,
+            "INPOST_OFFER_STATUS": true,
+            "INPOST_OFFER_REQUIRE_API_SYNC": true,
+            "INPOST_OFFER_STORE_ID": true,
+            "INPOST_OFFER_PRODUCT_ID": true,
+            "INPOST_OFFER_INPOST_CATEGORY_ID": true,
+            "INPOST_OFFER_IS_DRAFT": true,
+            "INPOST_OFFER_VALIDATION_STATUS": true,
+            "INPOST_OFFER_INPOST_VALIDATION_STATUS": true,
+            "INPOST_OFFER_COMMAND_STATUS": true
+        }
+    },
+    "inpost_offer_product": {
+        "column": {
+            "entity_id": true,
+            "offer_id": true,
+            "product_id": true,
+            "name": true,
+            "description": true,
+            "brand": true,
+            "model": true,
+            "sku": true,
+            "ean": true,
+            "super_model": true,
+            "manufacturer_product_number": true,
+            "dimension_width": true,
+            "dimension_height": true,
+            "dimension_length": true,
+            "dimension_weight": true,
+            "category_mapping_id": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FK_INPOST_OFFER_PRODUCT_OFFER_ID": true,
+            "FK_INPOST_OFFER_PRODUCT_CATEGORY_MAPPING_ID": true,
+            "INPOST_OFFER_PRODUCT_OFFER_ID_INPOST_OFFER_ENTITY_ID": true,
+            "INPOST_OFFER_PRD_CTGR_MAPPING_ID_INPOST_CTGR_MAPPING_ENTT_ID": true,
+            "INPOST_OFFER_PRODUCT_PRODUCT_ID_CATALOG_PRODUCT_ENTITY_ENTITY_ID": true
+        },
+        "index": {
+            "INPOST_OFFER_PRODUCT_OFFER_ID": true,
+            "INPOST_OFFER_PRODUCT_CATEGORY_MAPPING_ID": true
+        }
+    },
+    "inpost_offer_attributes": {
+        "column": {
+            "entity_id": true,
+            "offer_product_id": true,
+            "inpost_category_id": true,
+            "inpost_attribute_id": true,
+            "magento_attribute_id": true,
+            "attribute_values": true,
+            "lang": true,
+            "category_mapping_id": true,
+            "attribute_id": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FK_INPOST_OFFER_ATTRIBUTES_OFFER_PRODUCT_ID": true,
+            "FK_INPOST_OFFER_ATTRIBUTES_MAGENTO_ATTRIBUTE_ID": true,
+            "UNQ_INPOST_OFFER_ATTR_CATEGORY_ATTRIBUTE": true,
+            "INPOST_OFFER_ATTRS_OFFER_PRD_ID_INPOST_OFFER_PRD_ENTT_ID": true,
+            "INPOST_OFFER_ATTRIBUTES_ATTRIBUTE_ID_INPOST_ATTRIBUTE_ENTITY_ID": true,
+            "INPOST_OFFER_ATTRS_OFFER_PRD_ID_CTGR_MAPPING_ID_INPOST_ATTR_ID": true
+        },
+        "index": {
+            "INPOST_OFFER_ATTRIBUTES_OFFER_PRODUCT_ID": true,
+            "INPOST_OFFER_ATTRIBUTES_CATEGORY_ID": true,
+            "INPOST_OFFER_ATTRIBUTES_INPOST_ATTRIBUTE_ID": true,
+            "INPOST_OFFER_ATTRIBUTES_MAGENTO_ATTRIBUTE_ID": true,
+            "INPOST_OFFER_ATTRIBUTES_CATEGORY_MAPPING_ID": true,
+            "INPOST_OFFER_ATTRIBUTES_ATTRIBUTE_ID": true
+        }
+    },
+    "inpost_offer_stock": {
+        "column": {
+            "entity_id": true,
+            "offer_id": true,
+            "quantity": true,
+            "unit": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FK_INPOST_OFFER_STOCK_OFFER_ID": true,
+            "INPOST_OFFER_STOCK_OFFER_ID_INPOST_OFFER_ENTITY_ID": true
+        },
+        "index": {
+            "INPOST_OFFER_STOCK_OFFER_ID": true
+        }
+    },
+    "inpost_offer_price": {
+        "column": {
+            "entity_id": true,
+            "offer_id": true,
+            "gross_price_amount": true,
+            "gross_price_currency": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FK_INPOST_OFFER_PRICE_OFFER_ID": true,
+            "INPOST_OFFER_PRICE_OFFER_ID_INPOST_OFFER_ENTITY_ID": true
+        },
+        "index": {
+            "INPOST_OFFER_PRICE_OFFER_ID": true
+        }
+    },
+    "inpost_offer_manufacturer": {
+        "column": {
+            "entity_id": true,
+            "offer_id": true,
+            "name": true,
+            "address_street": true,
+            "address_building_number": true,
+            "address_apartment_number": true,
+            "address_city": true,
+            "address_postal_code": true,
+            "address_country_code": true,
+            "phone": true,
+            "email": true,
+            "website": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FK_INPOST_OFFER_MANUFACTURER_OFFER_ID": true,
+            "INPOST_OFFER_MANUFACTURER_OFFER_ID_INPOST_OFFER_ENTITY_ID": true
+        },
+        "index": {
+            "INPOST_OFFER_MANUFACTURER_OFFER_ID": true
+        }
+    },
+    "inpost_offer_manual": {
+        "column": {
+            "entity_id": true,
+            "offer_id": true,
+            "title": true,
+            "url": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FK_INPOST_OFFER_MANUAL_OFFER_ID": true,
+            "INPOST_OFFER_MANUAL_OFFER_ID_INPOST_OFFER_ENTITY_ID": true
+        },
+        "index": {
+            "INPOST_OFFER_MANUAL_OFFER_ID": true
+        }
+    },
+    "inpost_offer_event": {
+        "column": {
+            "entity_id": true,
+            "inpost_offer_event_id": true,
+            "offer_event_type": true,
+            "occured_at": true,
+            "inpost_offer_id": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "UNQ_INPOST_OFFER_EVENT_EVENT_ID": true,
+            "INPOST_OFFER_EVENT_INPOST_OFFER_EVENT_ID": true
+        },
+        "index": {
+            "INPOST_OFFER_EVENT_INPOST_OFFER_EVENT_ID": true,
+            "INPOST_OFFER_EVENT_INPOST_OFFER_ID": true,
+            "INPOST_OFFER_EVENT_OFFER_EVENT_TYPE": true,
+            "INPOST_OFFER_EVENT_OCCURED_AT": true
+        }
+    },
+    "inpost_order_event": {
+        "column": {
+            "entity_id": true,
+            "inpost_order_event_id": true,
+            "order_event_type": true,
+            "occured_at": true,
+            "inpost_order_id": true,
+            "magento_order_id": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FK_INPOST_ORDER_EVENT_MAGENTO_ORDER_ID_SALES_ORDER_ENTITY_ID": true,
+            "INPOST_ORDER_EVENT_MAGENTO_ORDER_ID_SALES_ORDER_ENTITY_ID": true,
+            "UNQ_INPOST_ORDER_EVENT_EVENT_ID": true,
+            "INPOST_ORDER_EVENT_INPOST_ORDER_EVENT_ID": true
+        },
+        "index": {
+            "INPOST_ORDER_EVENT_INPOST_ORDER_EVENT_ID": true,
+            "INPOST_ORDER_EVENT_MAGENTO_ORDER_ID": true,
+            "INPOST_ORDER_EVENT_INPOST_ORDER_ID": true,
+            "INPOST_ORDER_EVENT_ORDER_EVENT_TYPE": true,
+            "INPOST_ORDER_EVENT_OCCURED_AT": true
+        }
+    },
+    "inpost_category_mapping": {
+        "column": {
+            "entity_id": true,
+            "inpost_category_id": true,
+            "inpost_parent_id": true,
+            "name": true,
+            "description": true,
+            "parent_id": true,
+            "level": true,
+            "is_leaf": true,
+            "is_active": true,
+            "sort_order": true,
+            "status": true,
+            "language": true,
+            "created_at": true,
+            "updated_at": true,
+            "synced_at": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "UNQ_INPOST_CATEGORY_MAPPING_CATEGORY_LANG": true,
+            "FK_INPOST_CATEGORY_MAPPING_PARENT_ID": true,
+            "INPOST_CATEGORY_MAPPING_INPOST_CATEGORY_ID_LANGUAGE": true,
+            "INPOST_CTGR_MAPPING_PARENT_ID_INPOST_CTGR_MAPPING_ENTT_ID": true
+        },
+        "index": {
+            "IDX_INPOST_CATEGORY_MAPPING_INPOST_PARENT_ID": true,
+            "IDX_INPOST_CATEGORY_MAPPING_PARENT_ID": true,
+            "IDX_INPOST_CATEGORY_MAPPING_LEVEL": true,
+            "IDX_INPOST_CATEGORY_MAPPING_IS_LEAF": true,
+            "IDX_INPOST_CATEGORY_MAPPING_IS_ACTIVE": true,
+            "IDX_INPOST_CATEGORY_MAPPING_STATUS": true,
+            "IDX_INPOST_CATEGORY_MAPPING_LANGUAGE": true,
+            "IDX_INPOST_CATEGORY_MAPPING_ACTIVE_LEVEL": true,
+            "IDX_INPOST_CATEGORY_MAPPING_ACTIVE_LEAF": true,
+            "INPOST_CATEGORY_MAPPING_INPOST_PARENT_ID": true,
+            "INPOST_CATEGORY_MAPPING_PARENT_ID": true,
+            "INPOST_CATEGORY_MAPPING_LEVEL": true,
+            "INPOST_CATEGORY_MAPPING_IS_LEAF": true,
+            "INPOST_CATEGORY_MAPPING_IS_ACTIVE": true,
+            "INPOST_CATEGORY_MAPPING_STATUS": true,
+            "INPOST_CATEGORY_MAPPING_LANGUAGE": true,
+            "INPOST_CATEGORY_MAPPING_IS_ACTIVE_LEVEL": true,
+            "INPOST_CATEGORY_MAPPING_IS_ACTIVE_IS_LEAF": true
+        }
+    },
+    "inpost_category_link": {
+        "column": {
+            "link_id": true,
+            "mapping_id": true,
+            "magento_category_id": true,
+            "store_id": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "UNQ_INPOST_CATEGORY_LINK_MAPPING_CATEGORY_STORE": true,
+            "INPOST_CATLINK_MAPPING_FK": true,
+            "INPOST_CATLINK_MAGENTO_FK": true,
+            "INPOST_CATLINK_STORE_FK": true,
+            "INPOST_CATEGORY_LINK_MAPPING_ID_MAGENTO_CATEGORY_ID_STORE_ID": true,
+            "INPOST_CTGR_LNK_MAPPING_ID_INPOST_CTGR_MAPPING_ENTT_ID": true,
+            "INPOST_CTGR_LNK_MAGENTO_CTGR_ID_CAT_CTGR_ENTT_ENTT_ID": true,
+            "INPOST_CATEGORY_LINK_STORE_ID_STORE_STORE_ID": true
+        },
+        "index": {
+            "IDX_INPOST_CATEGORY_LINK_STORE_ID": true,
+            "IDX_INPOST_CATEGORY_LINK_MAPPING_ID": true,
+            "IDX_INPOST_CATEGORY_LINK_MAGENTO_CATEGORY_ID": true,
+            "INPOST_CATEGORY_LINK_STORE_ID": true,
+            "INPOST_CATEGORY_LINK_MAPPING_ID": true,
+            "INPOST_CATEGORY_LINK_MAGENTO_CATEGORY_ID": true
+        }
+    },
+    "inpost_attribute": {
+        "column": {
+            "entity_id": true,
+            "inpost_attribute_id": true,
+            "name": true,
+            "type": true,
+            "lang": true,
+            "expected_value": true,
+            "description": true,
+            "required": true,
+            "created_at": true,
+            "updated_at": true,
+            "is_active": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "UNQ_INPOST_ATTRIBUTE_ID_LANG": true,
+            "INPOST_ATTRIBUTE_INPOST_ATTRIBUTE_ID_LANG": true
+        },
+        "index": {
+            "IDX_INPOST_ATTRIBUTE_INPOST_ATTRIBUTE_ID": true,
+            "IDX_INPOST_ATTRIBUTE_TYPE": true,
+            "IDX_INPOST_ATTRIBUTE_LANG": true,
+            "INPOST_ATTRIBUTE_INPOST_ATTRIBUTE_ID": true,
+            "INPOST_ATTRIBUTE_TYPE": true,
+            "INPOST_ATTRIBUTE_LANG": true,
+            "INPOST_ATTRIBUTE_IS_ACTIVE": true
+        }
+    },
+    "inpost_category_attribute": {
+        "column": {
+            "entity_id": true,
+            "inpost_category_mapping_id": true,
+            "magento_category_mapping_id": true,
+            "inpost_attribute_id": true,
+            "magento_attribute_code": true,
+            "created_at": true,
+            "updated_at": true,
+            "inpost_category_id": true,
+            "category_mapping_id": true,
+            "is_active": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "INPOST_CATATTR_CATEGORY_FK": true,
+            "INPOST_CATATTR_MAGENTO_CATEGORY_FK": true,
+            "INPOST_CATATTR_ATTRIBUTE_FK": true,
+            "UNQ_INPOST_CATEGORY_ATTRIBUTE": true,
+            "UNQ_INPOST_CATEGORY_ATTRIBUTE_MAGENTO": true,
+            "FK_8FF5EC47172F8595B4F6A148FCFA279D": true,
+            "FK_623BA5590DCE6BAB490EE59EA81DCD4E": true,
+            "INPOST_CTGR_ATTR_INPOST_ATTR_ID_INPOST_ATTR_ENTT_ID": true,
+            "INPOST_CTGR_ATTR_INPOST_CTGR_MAPPING_ID_INPOST_ATTR_ID": true,
+            "INPOST_CTGR_ATTR_MAGENTO_CTGR_MAPPING_ID_INPOST_ATTR_ID": true,
+            "INPOST_CTGR_ATTR_CTGR_MAPPING_ID_INPOST_CTGR_MAPPING_ENTT_ID": true,
+            "INPOST_CATEGORY_ATTRIBUTE_INPOST_CATEGORY_ID_INPOST_ATTRIBUTE_ID": true,
+            "INPOST_CTGR_ATTR_CTGR_MAPPING_ID_INPOST_ATTR_ID": true
+        },
+        "index": {
+            "IDX_INPOST_CATEGORY_ATTRIBUTE_CATEGORY_ID": true,
+            "IDX_INPOST_CATEGORY_ATTRIBUTE_MAGENTO_CATEGORY_ID": true,
+            "IDX_INPOST_CATEGORY_ATTRIBUTE_ATTRIBUTE_ID": true,
+            "INPOST_CATEGORY_ATTRIBUTE_INPOST_CATEGORY_MAPPING_ID": true,
+            "INPOST_CATEGORY_ATTRIBUTE_MAGENTO_CATEGORY_MAPPING_ID": true,
+            "INPOST_CATEGORY_ATTRIBUTE_INPOST_ATTRIBUTE_ID": true,
+            "INPOST_CATEGORY_ATTRIBUTE_INPOST_CATEGORY_ID": true,
+            "INPOST_CATEGORY_ATTRIBUTE_CATEGORY_MAPPING_ID": true,
+            "INPOST_CATEGORY_ATTRIBUTE_IS_ACTIVE": true
+        }
+    },
+    "inpost_attribute_dictionary": {
+        "column": {
+            "entity_id": true,
+            "attribute_entity_id": true,
+            "inpost_dictionary_option_id": true,
+            "lang": true,
+            "value": true,
+            "active": true,
+            "created_at": true,
+            "updated_at": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "INPOST_ATTRDICT_ATTRIBUTE_FK": true,
+            "UNQ_INPOST_ATTRIBUTE_DICTIONARY": true,
+            "INPOST_ATTR_DICTIONARY_INPOST_ATTR_ID_INPOST_ATTR_ENTT_ID": true,
+            "UNQ_AD1489C344C4449E8FF95EF61E1BEB84": true,
+            "INPOST_ATTR_DICTIONARY_ATTR_ENTT_ID_INPOST_ATTR_ENTT_ID": true,
+            "UNQ_5450C40CC4FB2BE839B562574AEACD6B": true
+        },
+        "index": {
+            "IDX_INPOST_ATTRIBUTE_DICTIONARY_ATTRIBUTE_ID": true,
+            "IDX_INPOST_ATTRIBUTE_DICTIONARY_OPTION_ID": true,
+            "IDX_INPOST_ATTRIBUTE_DICTIONARY_LANG": true,
+            "INPOST_ATTRIBUTE_DICTIONARY_INPOST_ATTRIBUTE_ID": true,
+            "INPOST_ATTRIBUTE_DICTIONARY_INPOST_DICTIONARY_OPTION_ID": true,
+            "INPOST_ATTRIBUTE_DICTIONARY_LANG": true,
+            "INPOST_ATTRIBUTE_DICTIONARY_ATTRIBUTE_ENTITY_ID": true
+        }
+    },
+    "inpost_organization": {
+        "column": {
+            "organization_id": true,
+            "name": true,
+            "type": true,
+            "created_at": true,
+            "updated_at": true,
+            "cached_at": true,
+            "is_active": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        },
+        "index": {
+            "IDX_INPOST_ORGANIZATION_NAME": true,
+            "IDX_INPOST_ORGANIZATION_IS_ACTIVE": true,
+            "IDX_INPOST_ORGANIZATION_CACHED_AT": true,
+            "INPOST_ORGANIZATION_NAME": true,
+            "INPOST_ORGANIZATION_IS_ACTIVE": true,
+            "INPOST_ORGANIZATION_CACHED_AT": true
+        }
+    },
+    "inpost_offer_gpsr": {
+        "column": {
+            "entity_id": true,
+            "offer_id": true,
+            "batch_number": true,
+            "ce_marking": true,
+            "safety_information": true,
+            "does_not_require_info": true
+        },
+        "index": [],
+        "constraint": {
+            "PRIMARY": true,
+            "FK_INPOST_OFFER_GPSR_OFFER_ID": true,
+            "INPOST_OFFER_GPSR_OFFER_ID_UNIQUE": true,
+            "INPOST_OFFER_GPSR_OFFER_ID_INPOST_OFFER_ENTITY_ID": true,
+            "INPOST_OFFER_GPSR_OFFER_ID": true
+        }
+    },
+    "inpost_category_import_status": {
+        "column": {
+            "entity_id": true,
+            "language": true,
+            "status": true,
+            "started_at": true,
+            "completed_at": true,
+            "categories_imported": true,
+            "error_count": true,
+            "error_message": true,
+            "triggered_by": true,
+            "created_at": true
+        },
+        "index": {
+            "INPOST_CATEGORY_IMPORT_STATUS_LANGUAGE": true,
+            "INPOST_CATEGORY_IMPORT_STATUS_STATUS": true,
+            "INPOST_CATEGORY_IMPORT_STATUS_TRIGGERED_BY": true,
+            "INPOST_CATEGORY_IMPORT_STATUS_CREATED_AT": true,
+            "INPOST_CATEGORY_IMPORT_STATUS_LANGUAGE_STATUS": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "inpost_order_lines": {
+        "column": {
+            "entity_id": true,
+            "order_item_id": true,
+            "inpost_offer_id": true,
+            "inpost_order_id": true,
+            "quantity": true,
+            "price": true,
+            "created_at": true
+        },
+        "index": {
+            "IDX_INPOST_ORDER_LINES_INPOST_OFFER_ID": true,
+            "IDX_INPOST_ORDER_LINES_INPOST_ORDER_ID": true,
+            "INPOST_ORDER_LINES_INPOST_OFFER_ID": true,
+            "INPOST_ORDER_LINES_INPOST_ORDER_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FK_INPOST_ORDER_LINES_ORDER_ITEM_ID": true,
+            "UNQ_INPOST_ORDER_LINES_ORDER_ITEM_ID": true,
+            "INPOST_ORDER_LINES_ORDER_ITEM_ID_SALES_ORDER_ITEM_ITEM_ID": true,
+            "INPOST_ORDER_LINES_ORDER_ITEM_ID": true
+        }
+    },
+    "inpost_order": {
+        "column": {
+            "entity_id": true,
+            "inpost_order_id": true,
+            "status": true,
+            "created_at": true,
+            "updated_at": true,
+            "buyer_email": true,
+            "buyer_name": true,
+            "total_amount": true,
+            "total_currency": true,
+            "items_count": true,
+            "order_data": true,
+            "organization_id": true,
+            "synced_at": true,
+            "magento_order_id": true
+        },
+        "index": {
+            "INPOST_ORDER_STATUS": true,
+            "INPOST_ORDER_MAGENTO_ORDER_ID": true,
+            "INPOST_ORDER_ORGANIZATION_ID": true,
+            "INPOST_ORDER_BUYER_EMAIL": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "INPOST_ORDER_INPOST_ORDER_ID": true,
+            "INPOST_ORDER_MAGENTO_ORDER_ID_SALES_ORDER_ENTITY_ID": true
+        }
+    }
+}

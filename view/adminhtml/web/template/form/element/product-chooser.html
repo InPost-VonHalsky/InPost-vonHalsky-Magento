@@ -1,0 +1,177 @@
+<div class="admin__field-control">
+  <!-- Show selected product details -->
+  <div data-bind="if: value" style="border: 1px solid #ddd; padding: 15px; margin-top: 10px; background: #fafafa;">
+
+    <!-- Product Image -->
+    <div data-bind="if: productMainImage()" style="margin-bottom: 15px; text-align: center;">
+      <img data-bind="attr: {src: productMainImage()}"
+           style="max-width: 200px; max-height: 200px; border: 1px solid #ddd; padding: 5px; background: white;"
+           alt="Product Image"/>
+    </div>
+
+    <!-- Product Header -->
+    <div style="margin-bottom: 15px; border-bottom: 2px solid #ccc; padding-bottom: 10px;">
+      <h3 style="margin: 0; padding: 0;" data-bind="text: productName()"></h3>
+      <div style="color: #666; margin-top: 5px;">
+        <span>ID: <strong data-bind="text: value"></strong></span> |
+        <span>SKU: <strong data-bind="text: productSku()"></strong></span>
+      </div>
+    </div>
+
+    <!-- Product Attributes Grid -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+
+      <!-- Left Column -->
+      <div>
+        <div data-bind="if: productStock()" style="margin-bottom: 10px;">
+          <strong>Stock:</strong>
+          <span data-bind="text: productStock().quantity"></span>
+          <span data-bind="text: productStock().unit"></span>
+          <span data-bind="if: productStock().is_in_stock" style="color: green;"> ✓ In Stock</span>
+          <span data-bind="ifnot: productStock().is_in_stock" style="color: red;"> ✗ Out of Stock</span>
+        </div>
+        <div data-bind="if: productPrice()" style="margin-bottom: 10px;">
+          <strong>Price:</strong> <span data-bind="text: productPrice().formatted"></span>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div>
+        <div data-bind="if: productBrand()" style="margin-bottom: 10px;">
+          <strong>Brand:</strong> <span data-bind="text: productBrand()"></span>
+        </div>
+        <div data-bind="if: productModel()" style="margin-bottom: 10px;">
+          <strong>Model:</strong> <span data-bind="text: productModel()"></span>
+        </div>
+        <div data-bind="if: productEan()" style="margin-bottom: 10px;">
+          <strong>EAN:</strong> <span data-bind="text: productEan()"></span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- InPost Product Data - Collapsible Section -->
+    <div data-bind="if: (productInpostCategories() && productInpostCategories().length) || (productInpostAttributes() && productInpostAttributes().length)"
+         style="margin-bottom: 15px; border: 1px solid #ddd; border-radius: 3px; background: #fafafa;">
+
+      <!-- Section Header - Clickable to toggle -->
+      <div data-bind="click: toggleInpostSection"
+           style="padding: 12px 15px; background: #f0f0f0; cursor: pointer; user-select: none; border-bottom: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center;">
+        <strong style="font-size: 14px;">InPost Product Data</strong>
+        <svg width="16" height="16" viewBox="0 0 16 16" style="transition: transform 0.3s; flex-shrink: 0;"
+             data-bind="style: { transform: isInpostSectionOpen() ? 'rotate(180deg)' : 'rotate(0deg)' }">
+          <path d="M4 6 L8 10 L12 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <!-- Section Content - Collapsible -->
+      <div data-bind="visible: isInpostSectionOpen" style="padding: 15px;">
+
+        <!-- InPost Categories -->
+        <div data-bind="if: productInpostCategories() && productInpostCategories().length" style="margin-bottom: 15px;">
+          <strong>InPost Categories:</strong>
+          <ul style="margin: 5px 0; padding-left: 20px;">
+            <!-- ko foreach: productInpostCategories() -->
+            <li>
+              <span data-bind="text: name"></span>
+              <span data-bind="if: path" style="color: #999; font-size: 0.9em;"> (<span data-bind="text: path"></span>)</span>
+            </li>
+            <!-- /ko -->
+          </ul>
+        </div>
+
+        <!-- InPost Attributes -->
+        <div data-bind="if: productInpostAttributes() && productInpostAttributes().length" style="margin-bottom: 15px;">
+          <strong>InPost Attributes:</strong>
+          <div style="margin-top: 5px;" class="inpost-attributes-list">
+            <!-- ko foreach: productInpostAttributes() -->
+            <div style="margin-bottom: 8px; padding: 8px; background: #f9f9f9; border-left: 3px solid #1979c3;">
+              <div data-bind="text: display_string" style="font-weight: 500;"></div>
+              <!-- ko if: required -->
+              <span style="color: red; font-size: 0.9em; margin-left: 10px;">(Required)</span>
+              <!-- /ko -->
+            </div>
+            <!-- /ko -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- InPost Category Mapping Suggestions (shown when no mapping exists) -->
+    <!-- ko if: !hasMappings() || isLoadingHints() || isCreatingMapping() -->
+    <div style="margin-top: 10px; border: 1px solid #f0a500; border-radius: 3px; background: #fffbf0;">
+
+      <!-- Header -->
+      <div style="padding: 10px 15px; background: #fef3cd; border-bottom: 1px solid #f0c000; display: flex; align-items: center; gap: 8px;">
+        <svg width="16" height="16" viewBox="0 0 16 16" style="flex-shrink: 0; color: #8a6d3b;">
+          <path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 12A5 5 0 1 1 8 3a5 5 0 0 1 0 10zm-.5-8h1v4h-1zm0 5h1v1h-1z" fill="currentColor"/>
+        </svg>
+        <strong style="color: #8a6d3b;">Brak mapowania kategorii InPost dla tego produktu</strong>
+        <!-- ko if: isLoadingHints() -->
+        <span style="color: #8a6d3b; font-size: 0.9em;">— ładowanie sugestii z katalogu InPost...</span>
+        <!-- /ko -->
+        <!-- ko if: isCreatingMapping() -->
+        <span style="color: #8a6d3b; font-size: 0.9em;">— zapisywanie mapowania...</span>
+        <!-- /ko -->
+      </div>
+
+      <!-- Body: hint suggestion cards -->
+      <!-- ko ifnot: isLoadingHints() || isCreatingMapping() -->
+      <div style="padding: 15px;">
+
+        <!-- ko if: hintSuggestions().length > 0 -->
+        <p style="margin: 0 0 12px; color: #666; font-size: 0.9em;">
+          Poniżej znajdziesz propozycje kategorii z katalogu InPost dopasowane do tego produktu.
+          Kliknij <strong>Mapuj kategorię</strong>, aby powiązać produkt z wybraną kategorią i kontynuować tworzenie oferty.
+        </p>
+        <!-- ko foreach: hintSuggestions() -->
+        <div style="margin-bottom: 10px; padding: 12px; border: 1px solid #e0d4a0; border-radius: 3px; background: white;">
+          <div style="font-weight: 600; margin-bottom: 4px;" data-bind="text: name"></div>
+          <div style="color: #666; font-size: 0.9em; margin-bottom: 4px;">
+            <!-- ko if: brand -->
+            <span>Marka: <span data-bind="text: brand"></span></span>
+            <!-- /ko -->
+            <!-- ko if: model -->
+            <span style="margin-left: 10px;">Model: <span data-bind="text: model"></span></span>
+            <!-- /ko -->
+          </div>
+          <div style="color: #555; font-size: 0.85em; margin-bottom: 8px;">
+            Kategoria InPost:
+            <!-- ko if: category_label -->
+            <strong data-bind="text: category_label"></strong>
+            <!-- /ko -->
+            <!-- ko ifnot: category_label -->
+            <span data-bind="text: category_id" style="color: #999;"></span>
+            <!-- /ko -->
+          </div>
+          <button type="button"
+                  class="action-default scalable"
+                  style="font-size: 0.85em;"
+                  data-bind="click: $parent.createMappingFromHint.bind($parent, $data)">
+            Mapuj kategorię
+          </button>
+        </div>
+        <!-- /ko -->
+        <!-- /ko -->
+
+        <!-- ko if: hintSuggestions().length === 0 -->
+        <p style="margin: 0; color: #8a6d3b; font-size: 0.9em;">
+          Brak propozycji z katalogu InPost. Dodaj mapowanie kategorii ręcznie w sekcji
+          <a href="#" onclick="return false;">Zarządzaj kategoriami</a> lub sprawdź, czy produkt ma uzupełniony EAN.
+        </p>
+        <!-- /ko -->
+
+        <!-- Error message -->
+        <!-- ko if: hintErrorMessage() -->
+        <div style="margin-top: 10px; color: #a94442; font-size: 0.9em;" data-bind="text: hintErrorMessage"></div>
+        <!-- /ko -->
+
+      </div>
+      <!-- /ko -->
+
+    </div>
+    <!-- /ko -->
+
+  </div>
+</div>

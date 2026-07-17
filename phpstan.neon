@@ -1,0 +1,27 @@
+parameters:
+  level: 7
+  paths:
+    - Api
+    - Block
+    - Console
+    - Controller
+    - Cron
+    - Helper
+    - Model
+    - Observer
+    - Plugin
+    - Service
+    - Ui
+  checkGenericClassInNonGenericObjectType: true
+  checkMissingCallableSignature: true
+  checkUninitializedProperties: true
+  reportUnmatchedIgnoredErrors: true
+  ignoreErrors:
+    - '#Parameter \$[a-zA-Z0-9_]+ of method Magento\\.* may not accept#'
+    - '#Call to an undefined method Magento\\.*#'
+    - '#Class InpostApi\\ApiException not found#'
+    - '#Class InpostApi\\Configuration not found#'
+    - '#Class InpostApi\\Api\\.*Api not found#'
+    - '#Class InpostApi\\Model\\.*not found#'
+includes:
+  - vendor/phpstan/phpstan/conf/bleedingEdge.neon

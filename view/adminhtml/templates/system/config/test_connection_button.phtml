@@ -1,0 +1,25 @@
+<?php
+/**
+ * @var \Inpost\VonHalsky\Block\Adminhtml\System\Config\TestConnectionButton $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+?>
+
+<button type="button"
+        class="action-default scalable"
+        id="<?= $escaper->escapeHtmlAttr($block->getButtonId()) ?>"
+        data-mage-init='{
+            "Inpost_VonHalsky/js/test-connection": {
+                "endpoint": "<?= $escaper->escapeUrl($block->getAjaxEndpoint()) ?>",
+                "buttonId": "<?= $escaper->escapeJs($block->getButtonId()) ?>",
+                "resultContainerId": "<?= $escaper->escapeJs($block->getResultContainerId()) ?>",
+                "buttonLabel": "<?= $escaper->escapeJs($block->getButtonLabel()) ?>",
+                "loadingLabel": "<?= $escaper->escapeJs($block->getLoadingLabel()) ?>"
+            }
+        }'>
+    <span><?= $escaper->escapeHtml($block->getButtonLabel()) ?></span>
+</button>
+
+<div id="<?= $escaper->escapeHtmlAttr($block->getResultContainerId()) ?>"
+     class="test-connection-result">
+</div>

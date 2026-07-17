@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">inpost_orders_grid.inpost_orders_grid_data_source</item>
+        </item>
+    </argument>
+    
+    <settings>
+        <buttons>
+            <button name="sync_orders">
+                <url path="*/*/sync"/>
+                <class>primary</class>
+                <label translate="true">Sync Orders</label>
+            </button>
+        </buttons>
+        <spinner>inpost_orders_columns</spinner>
+        <deps>
+            <dep>inpost_orders_grid.inpost_orders_grid_data_source</dep>
+        </deps>
+    </settings>
+    
+    <dataSource name="inpost_orders_grid_data_source" component="Magento_Ui/js/grid/provider">
+        <settings>
+            <storageConfig>
+                <param name="indexField" xsi:type="string">entity_id</param>
+            </storageConfig>
+            <updateUrl path="mui/index/render"/>
+        </settings>
+        <aclResource>Inpost_VonHalsky::orders</aclResource>
+        <dataProvider class="Inpost\VonHalsky\Ui\Component\DataProvider\InpostOrdersDataProvider" name="inpost_orders_grid_data_source">
+            <settings>
+                <requestFieldName>id</requestFieldName>
+                <primaryFieldName>entity_id</primaryFieldName>
+            </settings>
+        </dataProvider>
+    </dataSource>
+    
+    <listingToolbar name="listing_top">
+        <settings>
+            <sticky>true</sticky>
+        </settings>
+        <bookmark name="bookmarks"/>
+        <columnsControls name="columns_controls"/>
+        <filters name="listing_filters">
+            <settings>
+                <templates>
+                    <filters>
+                        <select>
+                            <param name="template" xsi:type="string">ui/grid/filters/elements/ui-select</param>
+                            <param name="component" xsi:type="string">Magento_Ui/js/form/element/ui-select</param>
+                        </select>
+                    </filters>
+                </templates>
+            </settings>
+            <filterSelect name="status" provider="${ $.parentName }">
+                <settings>
+                    <captionValue>0</captionValue>
+                    <options class="Inpost\VonHalsky\Ui\Component\Listing\Column\InpostStatus\Options"/>
+                    <caption translate="true">Select Status</caption>
+                    <dataScope>status</dataScope>
+                    <label translate="true">Status</label>
+                </settings>
+            </filterSelect>
+        </filters>
+        <paging name="listing_paging"/>
+        <exportButton name="export_button"/>
+    </listingToolbar>
+    
+    <columns name="inpost_orders_columns">
+        
+        <selectionsColumn name="ids" sortOrder="0">
+            <settings>
+                <indexField>entity_id</indexField>
+            </settings>
+        </selectionsColumn>
+        
+        <column name="increment_id" 
+                sortOrder="15" 
+                class="Inpost\VonHalsky\Ui\Component\Listing\Column\OrderNumber">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Order #</label>
+                <bodyTmpl>Inpost_VonHalsky/grid/cells/order-number</bodyTmpl>
+            </settings>
+        </column>
+        
+        <column name="inpost_order_id"
+                sortOrder="20"
+                class="Inpost\VonHalsky\Ui\Component\Listing\Column\InpostOrderId">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">InPost Order ID</label>
+                <bodyTmpl>Inpost_VonHalsky/grid/cells/inpost-order-id</bodyTmpl>
+            </settings>
+        </column>
+        
+        <column name="status" component="Magento_Ui/js/grid/columns/select" sortOrder="30">
+            <settings>
+                <filter>select</filter>
+                <options class="Inpost\VonHalsky\Ui\Component\Listing\Column\InpostStatus\Options"/>
+                <dataType>select</dataType>
+                <label translate="true">InPost Status</label>
+            </settings>
+        </column>
+
+        <column name="created_at" class="Magento\Ui\Component\Listing\Columns\Date" component="Magento_Ui/js/grid/columns/date" sortOrder="40">
+            <settings>
+                <filter>dateRange</filter>
+                <dataType>date</dataType>
+                <label translate="true">Created At</label>
+                <sorting>desc</sorting>
+            </settings>
+        </column>
+
+        <column name="updated_at" class="Magento\Ui\Component\Listing\Columns\Date" component="Magento_Ui/js/grid/columns/date" sortOrder="50">
+            <settings>
+                <filter>dateRange</filter>
+                <dataType>date</dataType>
+                <label translate="true">Updated At</label>
+            </settings>
+        </column>
+
+        <column name="buyer_email" sortOrder="60">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Buyer Email</label>
+            </settings>
+        </column>
+
+        <column name="buyer_name" sortOrder="65">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Buyer Name</label>
+            </settings>
+        </column>
+
+        <column name="total_amount" sortOrder="80">
+            <settings>
+                <filter>textRange</filter>
+                <label translate="true">Total Amount</label>
+            </settings>
+        </column>
+
+        <column name="total_currency" sortOrder="85">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Currency</label>
+            </settings>
+        </column>
+
+        <column name="items_count" sortOrder="90">
+            <settings>
+                <filter>textRange</filter>
+                <label translate="true">Items Count</label>
+            </settings>
+        </column>
+        
+        <actionsColumn name="actions" class="Inpost\VonHalsky\Ui\Component\Listing\Column\OrderActions" sortOrder="200">
+            <settings>
+                <indexField>entity_id</indexField>
+                <resizeEnabled>false</resizeEnabled>
+                <resizeDefaultWidth>107</resizeDefaultWidth>
+            </settings>
+        </actionsColumn>
+    </columns>
+</listing>

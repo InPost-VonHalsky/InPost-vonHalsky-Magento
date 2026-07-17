@@ -1,0 +1,98 @@
+/* InPost Order ID Column Styles */
+.inpost-order-id-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.inpost-order-id-truncated {
+    cursor: help;
+    color: #333;
+    text-decoration: none;
+    border-bottom: 1px dotted #666;
+    display: inline-block;
+    font-family: 'Courier New', Monaco, monospace;
+    font-size: 12px;
+    padding: 4px 8px;
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    max-width: 100px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: all 0.2s ease-in-out;
+    line-height: 1.2;
+}
+
+.inpost-order-id-truncated:hover {
+    background: #e3f2fd;
+    border-color: #1976d2;
+    color: #1976d2;
+    transform: scale(1.02);
+}
+
+.inpost-order-id-empty {
+    color: #999;
+    font-style: italic;
+}
+
+/* Enhanced tooltip with Magento admin colors */
+.inpost-order-id-truncated[title]:hover:after {
+    content: attr(title);
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 100%;
+    z-index: 1000;
+    background: #2d3748;
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-family: 'Open Sans', Arial, sans-serif;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    margin-top: 8px;
+    min-width: 200px;
+    max-width: 300px;
+    word-break: break-all;
+    font-weight: 400;
+}
+
+.inpost-order-id-truncated[title]:hover:before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 100%;
+    z-index: 1001;
+    border: 6px solid transparent;
+    border-bottom-color: #2d3748;
+    margin-top: 2px;
+}
+
+/* Grid specific adjustments */
+.admin__data-grid-outer-wrap .inpost-order-id-wrapper {
+    justify-content: center;
+    align-items: center;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .inpost-order-id-truncated {
+        max-width: 80px;
+        font-size: 11px;
+        padding: 3px 6px;
+    }
+    
+    .inpost-order-id-truncated[title]:hover:after {
+        left: 0;
+        transform: none;
+        min-width: 150px;
+    }
+    
+    .inpost-order-id-truncated[title]:hover:before {
+        left: 15px;
+        transform: none;
+    }
+}

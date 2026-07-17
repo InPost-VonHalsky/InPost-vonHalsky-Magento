@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <listingToolbar name="listing_top">
+        <massaction name="listing_massaction">
+            <action name="inpost_list_on_inpost">
+                <settings>
+                    <url path="inpost_vonhalsky/product/massListOnInpost"/>
+                    <type>inpost_list_on_inpost</type>
+                    <label translate="true">Wystaw na VonHalsky</label>
+                </settings>
+            </action>
+        </massaction>
+    </listingToolbar>
+</listing>

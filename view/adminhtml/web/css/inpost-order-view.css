@@ -1,0 +1,114 @@
+/**
+ * InPost Order View Styles
+ */
+
+.inpost-order-view-container .admin__page-section-item {
+    margin-bottom: 30px;
+}
+
+.inpost-order-view-container .admin__table-secondary th {
+    white-space: nowrap;
+    padding-right: 20px;
+    font-weight: 600;
+}
+
+.inpost-order-view-container .order-tables {
+    width: 100%;
+}
+
+.inpost-order-view-container .order-tables .col-total {
+    text-align: right;
+}
+
+.inpost-order-view-container .order-tables tfoot .label {
+    text-align: right;
+    padding-right: 20px;
+}
+
+.order-events-timeline .event-id-monospace {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 11px;
+    color: #666;
+}
+
+.order-events-timeline .event-row:hover {
+    background-color: #f5f5f5;
+}
+
+.order-items-table-wrapper {
+    overflow-x: auto;
+}
+
+/* Two-column layout: Order Information (left) + Buyer Information (right) */
+.inpost-order-view-container .inpost-order-columns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+}
+
+.inpost-order-view-container .inpost-order-columns > .admin__page-section-item {
+    flex: 1 1 360px;
+    min-width: 0; /* prevents long emails / point codes from forcing overflow */
+}
+
+.inpost-order-view-container .admin__table-secondary td {
+    word-break: break-word;
+}
+
+/* Status badge colors (this view only loads inpost-order-view.css) */
+.inpost-order-view-container .inpost-status-badge {
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    display: inline-block;
+    min-width: 90px;
+    text-align: center;
+    color: #fff;
+}
+
+.inpost-order-view-container .inpost-status-badge span {
+    color: #fff;
+}
+
+.inpost-order-view-container .inpost-status-badge.is-success {
+    background: #38a169;
+}
+
+.inpost-order-view-container .inpost-status-badge.is-critical {
+    background: #e53e3e;
+}
+
+.inpost-order-view-container .inpost-status-badge.is-notice {
+    background: #2b6cb0;
+}
+
+/* Top-right action buttons (custom toolbar, outside Magento's standard .page-actions) */
+.page-actions-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-bottom: 20px;
+}
+
+.page-actions-buttons .action-default,
+.page-actions-buttons .action-primary {
+    padding: 7px 15px;
+    border-radius: 3px;
+    font-weight: 600;
+    cursor: pointer;
+    line-height: 1.36;
+}
+
+.page-actions-buttons .action-default {
+    background: #eee;
+    border: 1px solid #adadad;
+    color: #333;
+}
+
+.page-actions-buttons .action-primary {
+    background: #eb5202;
+    border: 1px solid #eb5202;
+    color: #fff;
+}

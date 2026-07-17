@@ -1,0 +1,52 @@
+/* Order Number Column Styles */
+.order-number-wrapper {
+    display: inline-block;
+}
+
+.order-number-link {
+    color: #1979c3;
+    text-decoration: none;
+    font-weight: 500;
+    padding: 4px 8px;
+    border-radius: 3px;
+    transition: all 0.2s ease-in-out;
+    display: inline-block;
+    border: 1px solid transparent;
+}
+
+.order-number-link:hover {
+    color: #155fa0;
+    background-color: #f0f7ff;
+    border-color: #1979c3;
+    text-decoration: none;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(25, 121, 195, 0.1);
+}
+
+.order-number-link:active {
+    transform: translateY(0);
+    box-shadow: 0 1px 2px rgba(25, 121, 195, 0.2);
+}
+
+.order-number-empty {
+    color: #999;
+    font-style: italic;
+}
+
+/* Integration with Magento admin grid styles */
+.admin__data-grid-outer-wrap .order-number-wrapper {
+    text-align: left;
+}
+
+.admin__data-grid-outer-wrap .order-number-link {
+    font-family: inherit;
+    font-size: inherit;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .order-number-link {
+        padding: 3px 6px;
+        font-size: 12px;
+    }
+}

@@ -1,0 +1,123 @@
+<?xml version="1.0"?>
+<listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">inpost_category_mapping_listing.inpost_category_mapping_listing_data_source</item>
+            <item name="deps" xsi:type="string">inpost_category_mapping_listing.inpost_category_mapping_listing_data_source</item>
+        </item>
+    </argument>
+    <settings>
+        <buttons>
+            <button name="add">
+                <url path="*/*/new"/>
+                <class>primary</class>
+                <label translate="true">Add New Category</label>
+            </button>
+        </buttons>
+        <spinner>columns</spinner>
+        <deps>
+            <dep>inpost_category_mapping_listing.inpost_category_mapping_listing_data_source</dep>
+        </deps>
+    </settings>
+    <dataSource name="inpost_category_mapping_listing_data_source" component="Magento_Ui/js/grid/provider">
+        <settings>
+            <storageConfig>
+                <param name="indexField" xsi:type="string">entity_id</param>
+            </storageConfig>
+            <updateUrl path="mui/index/render"/>
+        </settings>
+        <aclResource>Inpost_VonHalsky::category_mapping</aclResource>
+        <dataProvider class="Magento\Framework\View\Element\UiComponent\DataProvider\DataProvider" name="inpost_category_mapping_listing_data_source">
+            <settings>
+                <requestFieldName>id</requestFieldName>
+                <primaryFieldName>entity_id</primaryFieldName>
+            </settings>
+        </dataProvider>
+    </dataSource>
+    <listingToolbar name="listing_top">
+        <settings>
+            <sticky>true</sticky>
+        </settings>
+        <bookmark name="bookmarks"/>
+        <columnsControls name="columns_controls"/>
+        <filterSearch name="fulltext"/>
+        <filters name="listing_filters">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="statefull" xsi:type="array">
+                        <item name="applied" xsi:type="boolean">false</item>
+                    </item>
+                </item>
+            </argument>
+        </filters>
+        <paging name="listing_paging"/>
+    </listingToolbar>
+    <columns name="columns">
+        <selectionsColumn name="ids">
+            <settings>
+                <indexField>entity_id</indexField>
+            </settings>
+        </selectionsColumn>
+        <!-- Hidden: entity_id - internal database ID with no business value -->
+        <!-- Hidden: status - redundant with is_active column -->
+        <!-- Hidden: synced_at - technical sync timestamp, low user value -->
+
+        <column name="name">
+            <settings>
+                <label translate="true">Name</label>
+                <filter>text</filter>
+                <sorting>asc</sorting>
+            </settings>
+        </column>
+        <column name="inpost_category_id">
+            <settings>
+                <label translate="true">InPost Category ID</label>
+                <filter>text</filter>
+            </settings>
+        </column>
+        <column name="level">
+            <settings>
+                <label translate="true">Level</label>
+                <filter>textRange</filter>
+            </settings>
+        </column>
+        <column name="is_active">
+            <settings>
+                <label translate="true">Active</label>
+                <dataType>select</dataType>
+                <filter>select</filter>
+                <options class="Magento\Config\Model\Config\Source\Yesno"/>
+            </settings>
+        </column>
+        <column name="is_leaf">
+            <settings>
+                <label translate="true">Is Leaf</label>
+                <dataType>select</dataType>
+                <filter>select</filter>
+                <options class="Magento\Config\Model\Config\Source\Yesno"/>
+            </settings>
+        </column>
+        <column name="language">
+            <settings>
+                <label translate="true">Language</label>
+                <filter>select</filter>
+                <options>
+                    <option name="pl" xsi:type="array">
+                        <item name="value" xsi:type="string">pl</item>
+                        <item name="label" xsi:type="string">Polish</item>
+                    </option>
+                    <option name="en" xsi:type="array">
+                        <item name="value" xsi:type="string">en</item>
+                        <item name="label" xsi:type="string">English</item>
+                    </option>
+                </options>
+            </settings>
+        </column>
+        <actionsColumn name="actions" class="Inpost\VonHalsky\Ui\Component\Listing\Column\CategoryMappingActions">
+            <settings>
+                <indexField>entity_id</indexField>
+            </settings>
+        </actionsColumn>
+    </columns>
+</listing>

@@ -1,0 +1,49 @@
+<!-- Success states (green) -->
+<span class="grid-severity-notice offer-form-status"
+      if="$row().status == 'PUBLISHED'"><span class="offer-form-status">PUBLISHED</span></span>
+
+<span class="grid-severity-notice offer-form-status"
+      if="$row().status == 'ACTIVE' || $row().status == 'active'"><span class="offer-form-status">ACTIVE</span></span>
+
+<span class="grid-severity-notice offer-form-status"
+      if="$row().status == 'CREATED'"><span class="offer-form-status">CREATED</span></span>
+
+<!-- Warning states (orange) -->
+<span class="grid-severity-minor offer-form-status"
+      if="$row().status == 'DRAFT'"><span class="offer-form-status">DRAFT</span></span>
+
+<span class="grid-severity-sent offer-form-status"
+      if="$row().status == 'SENT'"><span class="offer-form-status">SENT</span></span>
+
+<span class="grid-severity-minor offer-form-status"
+      if="$row().status == 'PENDING'"><span class="offer-form-status">PENDING</span></span>
+
+<span class="grid-severity-minor offer-form-status"
+      if="$row().status == 'VALIDATION_FAILED'"><span class="offer-form-status">VALIDATION FAILED</span></span>
+
+<span class="grid-severity-minor offer-form-status"
+      if="$row().status == 'UPDATED'"><span class="offer-form-status">UPDATED</span></span>
+
+<span class="grid-severity-minor offer-form-status"
+      if="$row().status == 'REOPENED'"><span class="offer-form-status">REOPENED</span></span>
+
+<!-- Error states (red) -->
+<span class="grid-severity-critical offer-form-status"
+      if="$row().status == 'ERROR_NOT_CREATED'"><span class="offer-form-status">ERROR - OFFER NOT CREATED</span></span>
+
+<span class="grid-severity-critical offer-form-status"
+      if="$row().status == 'REJECTED'"><span class="offer-form-status">REJECTED</span></span>
+
+<span class="grid-severity-critical offer-form-status"
+      if="$row().status == 'EXPIRED'"><span class="offer-form-status">EXPIRED</span></span>
+
+<!-- Default states (major) -->
+<span class="grid-severity-major offer-form-status"
+      if="$row().status == 'CLOSED'"><span class="offer-form-status">CLOSED</span></span>
+
+<span class="grid-severity-major offer-form-status"
+      if="$row().status == 'SOLDOUT' || $row().status == 'soldout'"><span class="offer-form-status">SOLD OUT</span></span>
+
+<!-- New/empty status (green) -->
+<span class="grid-severity-notice offer-form-status"
+      if="$row().status == 'new' || $row().status == ''"><span class="offer-form-status">NEW</span></span>

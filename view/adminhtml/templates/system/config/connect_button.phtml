@@ -1,0 +1,27 @@
+<?php
+/**
+ * @var \Inpost\VonHalsky\Block\Adminhtml\System\Config\ConnectButton $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+?>
+
+<button type="button"
+        class="action-default scalable"
+        id="<?= $escaper->escapeHtmlAttr($block->getButtonId()) ?>"
+        data-mage-init='{
+            "Inpost_VonHalsky/js/oauth-connect": {
+                "authUrl": "<?= $escaper->escapeUrl($block->getAuthUrlEndpoint()) ?>",
+                "buttonId": "<?= $escaper->escapeJs($block->getButtonId()) ?>",
+                "resultContainerId": "<?= $escaper->escapeJs($block->getResultContainerId()) ?>",
+                "buttonLabel": "<?= $escaper->escapeJs($block->getButtonLabel()) ?>",
+                "loadingLabel": "<?= $escaper->escapeJs($block->getLoadingLabel()) ?>",
+                "expectedOrigin": "<?= $escaper->escapeJs($block->getExpectedAuthOrigin()) ?>",
+                "reloadOnSuccess": <?= $block->shouldReloadOnSuccess() ? 'true' : 'false' ?>
+            }
+        }'>
+    <span><?= $escaper->escapeHtml($block->getButtonLabel()) ?></span>
+</button>
+
+<div id="<?= $escaper->escapeHtmlAttr($block->getResultContainerId()) ?>"
+     class="oauth-connect-result">
+</div>
