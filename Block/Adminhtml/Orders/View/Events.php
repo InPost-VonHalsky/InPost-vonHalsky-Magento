@@ -100,7 +100,7 @@ class Events extends Template
         return sprintf(
             '<span class="%s"><span>%s</span></span>',
             $cssClass,
-            $label
+            $this->escapeHtml($label)
         );
     }
 

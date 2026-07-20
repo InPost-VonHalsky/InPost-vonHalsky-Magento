@@ -43,9 +43,9 @@ class OAuth2Service
                 'clientId' => $this->configHelper->getClientId(),
                 'clientSecret' => '', // Don't pass secret here - we'll handle auth manually
                 'redirectUri' => $this->getRedirectUri(),
-                'urlAuthorize' => 'https://stage-account.inpost-group.com/oauth2/authorize',
-                'urlAccessToken' => 'https://stage-account.inpost-group.com/oauth2/token',
-                'urlResourceOwnerDetails' => 'https://stage-account.inpost-group.com/oauth2/userinfo',
+                'urlAuthorize' => $this->getAuthorizeUrl(),
+                'urlAccessToken' => $this->getTokenUrl(),
+                'urlResourceOwnerDetails' => $this->getOAuthBaseUrl() . '/userinfo',
                 'pkceMethod' => \League\OAuth2\Client\Provider\GenericProvider::PKCE_METHOD_S256
             ]);
         }
@@ -53,6 +53,42 @@ class OAuth2Service
         return $this->provider;
     }
 
+    /**
+     * Configured OAuth2 authorize URL (falls back to staging if unset).
+     *
+     * @return string
+     */
+    private function getAuthorizeUrl(): string
+    {
+        $authorizeUrl = (string) $this->configHelper->getAuthorizationServiceUrl();
+
+        return $authorizeUrl !== ''
+            ? rtrim($authorizeUrl, '/')
+            : 'https://stage-account.inpost-group.com/oauth2/authorize';
+    }
+
+    /**
+     * OAuth2 base URL derived from the configured authorize URL (its parent path,
+     * e.g. https://.../oauth2). Token/userinfo endpoints hang off this base, so the
+     * whole OAuth flow follows the environment configured in system.xml instead of
+     * being hardcoded to staging.
+     *
+     * @return string
+     */
+    private function getOAuthBaseUrl(): string
+    {
+        return (string) preg_replace('#/authorize$#', '', $this->getAuthorizeUrl());
+    }
+
+    /**
+     * Configured OAuth2 token endpoint.
+     *
+     * @return string
+     */
+    private function getTokenUrl(): string
+    {
+        return $this->getOAuthBaseUrl() . '/token';
+    }
 
     /**
      * Get redirect URI
@@ -107,18 +143,6 @@ class OAuth2Service
                 throw new \Exception('PKCE code_verifier not found or expired. Please retry the authorization flow.');
             }
 
-            // Log configuration and request details
-            $this->logger->info('OAuth2 Token Exchange Configuration', [
-                'client_id' => $this->configHelper->getClientId(),
-                'client_secret_length' => strlen($this->configHelper->getClientSecret() ?? ''),
-                'redirect_uri' => $this->getRedirectUri(),
-                'token_url' => 'https://stage-account.inpost-group.com/oauth2/token',
-                'auth_method' => 'Manual HTTP Basic Auth',
-                'code_length' => strlen($code),
-                'state' => $state,
-                'code_verifier_retrieved' => true
-            ]);
-
             // Prepare request data
             $postData = [
                 'grant_type' => 'authorization_code',
@@ -130,29 +154,11 @@ class OAuth2Service
             // Create Basic Auth header
             $clientId = $this->configHelper->getClientId();
             $clientSecret = $this->configHelper->getClientSecret();
-
-            // Log client secret details for debugging (safely)
-            $this->logger->info('Client credentials check', [
-                'client_id' => $clientId,
-                'client_secret_length' => strlen($clientSecret ?? ''),
-                'client_secret_first_chars' => $clientSecret ? substr($clientSecret, 0, 3) . '...' : 'null',
-                'client_secret_looks_encrypted' => $clientSecret && str_starts_with($clientSecret, '0:')
-            ]);
-
             $credentials = base64_encode($clientId . ':' . $clientSecret);
-
-            $this->logger->info('Sending manual token exchange request', [
-                'grant_type' => 'authorization_code',
-                'code_present' => $code !== '' && $code !== '0',
-                'code_verifier_present' => $codeVerifier !== '' && $codeVerifier !== '0',
-                'auth_header' => 'Basic ' . substr($credentials, 0, 20) . '...',
-                'post_data_keys' => array_keys($postData),
-                'post_data' => $postData
-            ]);
 
             // Create HTTP client and send request
             $httpClient = new HttpClient();
-            $response = $httpClient->post('https://stage-account.inpost-group.com/oauth2/token', [
+            $response = $httpClient->post($this->getTokenUrl(), [
                 'headers' => [
                     'Authorization' => 'Basic ' . $credentials,
                     'Content-Type' => 'application/x-www-form-urlencoded',
@@ -172,7 +178,7 @@ class OAuth2Service
             ]);
 
             if (!isset($responseData['access_token'])) {
-                throw new \Exception('No access token in response: ' . $responseBody);
+                throw new LocalizedException(__('No access token in the InPost authorization response.'));
             }
 
             // Create AccessToken object manually
@@ -202,7 +208,7 @@ class OAuth2Service
             ]);
 
             throw new LocalizedException(
-                __('OAuth2 HTTP Error: %1. Response: %2', $e->getMessage(), $responseBody)
+                __('Could not connect to the InPost authorization service. Check the module logs for details.')
             );
 
         } catch (\Exception $e) {
@@ -229,10 +235,7 @@ class OAuth2Service
     public function refreshToken(string $refreshToken): AccessToken
     {
         try {
-            $this->logger->info('Attempting to refresh access token', [
-                'refresh_token_preview' => substr($refreshToken, 0, 20) . '...',
-                'auth_method' => 'Manual HTTP Basic Auth'
-            ]);
+            $this->logger->info('Attempting to refresh access token');
 
             // Prepare request data
             $postData = [
@@ -245,14 +248,12 @@ class OAuth2Service
 
             $this->logger->info('Sending manual refresh token request', [
                 'grant_type' => 'refresh_token',
-                'refresh_token_present' => $refreshToken !== '' && $refreshToken !== '0',
-                'auth_header' => 'Basic ' . substr($credentials, 0, 20) . '...',
-                'post_data_keys' => array_keys($postData)
+                'refresh_token_present' => $refreshToken !== '' && $refreshToken !== '0'
             ]);
 
             // Create HTTP client and send request
             $httpClient = new HttpClient();
-            $response = $httpClient->post('https://stage-account.inpost-group.com/oauth2/token', [
+            $response = $httpClient->post($this->getTokenUrl(), [
                 'headers' => [
                     'Authorization' => 'Basic ' . $credentials,
                     'Content-Type' => 'application/x-www-form-urlencoded',
@@ -272,7 +273,7 @@ class OAuth2Service
             ]);
 
             if (!isset($responseData['access_token'])) {
-                throw new \Exception('No access token in refresh response: ' . $responseBody);
+                throw new LocalizedException(__('No access token in the InPost refresh response.'));
             }
 
             // Create AccessToken object manually
@@ -312,7 +313,7 @@ class OAuth2Service
 
             // For other client errors (4xx), re-throw as LocalizedException
             throw new LocalizedException(
-                __('OAuth2 Refresh Error: %1. Response: %2', $e->getMessage(), $responseBody)
+                __('Could not refresh the InPost access token. Check the module logs for details.')
             );
 
         } catch (\Exception $e) {
@@ -397,8 +398,7 @@ class OAuth2Service
             );
 
             $this->logger->info('Access token stored in database', [
-                'expires_in' => self::ACCESS_TOKEN_LIFETIME . ' seconds',
-                'token_preview' => substr($accessToken->getToken(), 0, 20) . '...'
+                'expires_in' => self::ACCESS_TOKEN_LIFETIME . ' seconds'
             ]);
 
             // Store refresh token if available
@@ -407,9 +407,7 @@ class OAuth2Service
                     $accessToken->getRefreshToken()
                 );
 
-                $this->logger->info('Refresh token stored in database', [
-                    'token_preview' => substr($accessToken->getRefreshToken(), 0, 20) . '...'
-                ]);
+                $this->logger->info('Refresh token stored in database');
             }
 
         } catch (\Exception $e) {
@@ -457,9 +455,6 @@ class OAuth2Service
             $token = $this->tokenManager->getRefreshTokenFromDb();
 
             if ($token) {
-                $this->logger->info('Refresh token retrieved from database (direct query)', [
-                    'token_preview' => substr($token, 0, 20) . '...'
-                ]);
                 return $token;
             }
 
@@ -570,8 +565,7 @@ class OAuth2Service
 
             $this->logger->info('Displaying access token information', [
                 'has_access_token' => $accessToken !== '' && $accessToken !== '0',
-                'has_refresh_token' => $refreshToken !== null && $refreshToken !== '' && $refreshToken !== '0',
-                'token_preview' => substr($accessToken, 0, 20) . '...'
+                'has_refresh_token' => $refreshToken !== null && $refreshToken !== '' && $refreshToken !== '0'
             ]);
 
             return [

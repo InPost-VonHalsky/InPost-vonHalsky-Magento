@@ -6,7 +6,6 @@ namespace Inpost\VonHalsky\Block\Adminhtml\System\Config;
 use Magento\Backend\Block\Template\Context;
 use Magento\Config\Block\System\Config\Form\Field;
 use Magento\Framework\Data\Form\Element\AbstractElement;
-use Magento\Store\Model\StoreManagerInterface;
 
 /**
  * Test Connection button block for admin system configuration
@@ -20,12 +19,10 @@ class TestConnectionButton extends Field
 
     /**
      * @param Context $context
-     * @param StoreManagerInterface $storeManager
      * @param array $data
      */
     public function __construct(
         Context $context,
-        private readonly StoreManagerInterface $storeManager,
         array $data = []
     ) {
         parent::__construct($context, $data);
@@ -55,25 +52,13 @@ class TestConnectionButton extends Field
     }
 
     /**
-     * Get AJAX endpoint for test connection (frontend URL, not admin)
+     * Get AJAX endpoint for test connection (admin-only, ACL + admin URL secret key)
      *
      * @return string
      */
     public function getAjaxEndpoint(): string
     {
-        try {
-            // Get the default store's base URL (frontend, not admin)
-            $store = $this->storeManager->getDefaultStoreView();
-            if (!$store) {
-                $store = $this->storeManager->getStore(0);
-            }
-
-            $baseUrl = $store->getBaseUrl(\Magento\Framework\UrlInterface::URL_TYPE_WEB);
-            return rtrim((string) $baseUrl, '/') . '/inpost_vonhalsky/test/connection';
-        } catch (\Exception) {
-            // Fallback to relative URL
-            return '/inpost_vonhalsky/test/connection';
-        }
+        return $this->getUrl('inpost_vonhalsky/system_config/testConnection');
     }
 
     /**

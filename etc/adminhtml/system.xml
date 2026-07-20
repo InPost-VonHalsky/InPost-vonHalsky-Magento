@@ -36,6 +36,7 @@
                     <label>API URL</label>
                     <comment>InPost API URL</comment>
                     <validate>required-entry validate-url</validate>
+                    <backend_model>Inpost\VonHalsky\Model\Config\Backend\TrimTrailingSlash</backend_model>
                 </field>
                 <field id="authorization_service_url" translate="label" type="text" sortOrder="45" showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Authorization Service URL</label>
