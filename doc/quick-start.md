@@ -2,7 +2,7 @@
 
 > 🇬🇧 English version: [quick-start.en.md](./quick-start.en.md)
 
-`inpost-vonhalsky/module-magento` · Magento 2.4.6–2.4.8 · v 1.0.0
+`inpost-vonhalsky/module-magento` · Magento 2.4.6–2.4.8 · v 1.0.1
 
 > **Ten przewodnik przeprowadzi Cię przez minimum wymagane** do opublikowania pierwszej oferty i rozpoczęcia odbierania zamówień z VonHalsky.
 

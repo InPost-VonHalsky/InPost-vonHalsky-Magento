@@ -69,14 +69,14 @@ class Index extends Action
                     ]);
 
                     // Tokens are automatically stored in cache by OAuth2Service
-                    $html = $this->generateSuccessHtml($code, $accessToken->getToken());
+                    $html = $this->generateSuccessHtml(true);
 
                 } catch (\Exception $tokenException) {
                     $this->logger->error('Failed to exchange code for token', [
                         'error' => $tokenException->getMessage()
                     ]);
 
-                    $html = $this->generateSuccessHtml($code); // Still show success but note token exchange failed
+                    $html = $this->generateSuccessHtml(false); // Auth returned, but token exchange failed
                 }
             }
 
@@ -86,7 +86,7 @@ class Index extends Action
                 'trace' => $e->getTraceAsString()
             ]);
 
-            $html = $this->generateErrorHtml('callback_error', 'An error occurred while processing the callback: ' . $e->getMessage());
+            $html = $this->generateErrorHtml('callback_error', 'An error occurred while processing the callback.');
         }
 
         $result->setContents($html);
@@ -102,22 +102,23 @@ class Index extends Action
      * @param string|null $accessToken
      * @return string
      */
-    private function generateSuccessHtml(string $code, ?string $accessToken = null): string
+    private function generateSuccessHtml(bool $hasToken): string
     {
-        $tokenInfo = $accessToken
-            ? '<p><strong>Access Token obtained:</strong> ' . substr($accessToken, 0, 20) . '...</p>'
-            : '<p><em>Note: Token exchange not completed</em></p>';
+        $note = $hasToken
+            ? '<p>You can close this window and return to the configuration page.</p>'
+            : '<p><em>Note: token exchange did not complete. Please try connecting again.</em></p>';
+        $hasTokenJs = $hasToken ? 'true' : 'false';
 
         return '
         <!DOCTYPE html>
         <html>
         <head>
+            <meta charset="utf-8">
             <title>InPost Connection Success</title>
             <style>
                 body { font-family: Arial, sans-serif; margin: 50px; background: #f5f5f5; }
                 .container { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); max-width: 600px; margin: 0 auto; }
                 .success { color: #28a745; font-size: 18px; margin-bottom: 20px; }
-                .code { background: #f8f9fa; padding: 15px; border-radius: 4px; font-family: monospace; word-break: break-all; }
                 .close-btn { background: #eb5202; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin-top: 20px; }
             </style>
         </head>
@@ -125,18 +126,14 @@ class Index extends Action
             <div class="container">
                 <h2 class="success">✓ Connection Successful!</h2>
                 <p>InPost OAuth authorization completed successfully.</p>
-                <p><strong>Authorization Code received:</strong></p>
-                <div class="code">' . htmlspecialchars($code) . '</div>
-                <p><em>Code length: ' . strlen($code) . ' characters</em></p>
-                ' . $tokenInfo . '
+                ' . $note . '
                 <button class="close-btn" onclick="window.close()">Close Window</button>
                 <script>
-                    // Notify parent window if opened from popup
+                    // Notify the opener (admin config page); the opener validates the message origin.
                     if (window.opener) {
                         window.opener.postMessage({
                             type: "inpost_oauth_success",
-                            code: "' . htmlspecialchars($code) . '",
-                            hasToken: ' . ($accessToken ? 'true' : 'false') . '
+                            hasToken: ' . $hasTokenJs . '
                         }, "*");
                     }
                 </script>
@@ -154,10 +151,20 @@ class Index extends Action
      */
     private function generateErrorHtml(string $error, string $description = ''): string
     {
+        // HTML context: entity-encode. JS context: json_encode produces a safe quoted literal.
+        $errorHtml = htmlspecialchars($error, ENT_QUOTES, 'UTF-8');
+        $descriptionHtml = ($description !== '' && $description !== '0')
+            ? '<strong>Description:</strong> ' . htmlspecialchars($description, ENT_QUOTES, 'UTF-8')
+            : '';
+        $jsFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
+        $errorJs = json_encode($error, $jsFlags);
+        $descriptionJs = json_encode($description, $jsFlags);
+
         return '
         <!DOCTYPE html>
         <html>
         <head>
+            <meta charset="utf-8">
             <title>InPost Connection Error</title>
             <style>
                 body { font-family: Arial, sans-serif; margin: 50px; background: #f5f5f5; }
@@ -172,17 +179,17 @@ class Index extends Action
                 <h2 class="error">✗ Connection Failed</h2>
                 <p>There was an error connecting to VonHalsky.</p>
                 <div class="error-details">
-                    <strong>Error:</strong> ' . htmlspecialchars($error) . '<br>
-                    ' . ($description !== '' && $description !== '0' ? '<strong>Description:</strong> ' . htmlspecialchars($description) : '') . '
+                    <strong>Error:</strong> ' . $errorHtml . '<br>
+                    ' . $descriptionHtml . '
                 </div>
                 <button class="close-btn" onclick="window.close()">Close Window</button>
                 <script>
-                    // Notify parent window if opened from popup
+                    // Notify the opener (admin config page); the opener validates the message origin.
                     if (window.opener) {
                         window.opener.postMessage({
                             type: "inpost_oauth_error",
-                            error: "' . htmlspecialchars($error) . '",
-                            description: "' . htmlspecialchars($description) . '"
+                            error: ' . $errorJs . ',
+                            description: ' . $descriptionJs . '
                         }, "*");
                     }
                 </script>

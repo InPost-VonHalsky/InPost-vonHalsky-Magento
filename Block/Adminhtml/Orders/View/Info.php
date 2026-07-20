@@ -97,7 +97,7 @@ class Info extends Template
         return sprintf(
             '<span class="%s"><span>%s</span></span>',
             $cssClass,
-            __($statusUpper)
+            $this->escapeHtml(__($statusUpper))
         );
     }
 
