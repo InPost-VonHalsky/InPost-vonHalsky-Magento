@@ -152,9 +152,13 @@ private const XML_PATH_CRON_SYNC_ORDERS_ENABLED = 'inpost_vonhalsky/cron_setting
             return null;
         }
 
-        // Check if the value looks like it's encrypted (Magento encrypted values start with "0:")
-        // If it's encrypted, decrypt it. Otherwise, return as-is (for backward compatibility)
-        if (str_starts_with((string) $value, '0:')) {
+        // Magento stores encrypted values as "<keyVersion>:<cipherVersion>:<data>".
+        // The key version is the index in crypt/key and increments on every
+        // `bin/magento encryption:key:change`, so a check for "0:" alone misses every
+        // installation that has ever rotated its encryption key - the raw ciphertext
+        // would then be returned and sent to InPost as the client secret.
+        // Non-encrypted values are still returned as-is (backward compatibility).
+        if (preg_match('/^\d+:\d+:/', (string) $value)) {
             return $this->encryptor->decrypt($value);
         }
 
