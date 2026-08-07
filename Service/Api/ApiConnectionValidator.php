@@ -11,6 +11,9 @@ use Magento\Framework\Api\SearchCriteriaBuilder;
 
 class ApiConnectionValidator
 {
+    /** Admin scope - configuration falls back to the default scope. */
+    private const ADMIN_STORE_ID = 0;
+
     public function __construct(
         private readonly Config $configHelper,
         private readonly OAuth2Service $oauth2Service,
@@ -27,8 +30,14 @@ class ApiConnectionValidator
      */
     public function isApiConfigured(): bool
     {
-        $clientId = $this->configHelper->getClientId();
-        $organizationId = $this->configHelper->getOrganizationId();
+        // This validator is only used from adminhtml controllers and the config observer.
+        // Reading with the default (null) store id resolves through StoreManager's current
+        // store, which in the admin area is the default store view - not the admin scope.
+        // A store view set to "No Organization, Disable Current StoreView From VonHalsky"
+        // would therefore disable the whole admin UI of the module. Read the admin scope
+        // (store id 0) instead, which falls back to the default configuration scope.
+        $clientId = $this->configHelper->getClientId(self::ADMIN_STORE_ID);
+        $organizationId = $this->configHelper->getOrganizationId(self::ADMIN_STORE_ID);
 
         // Check if required configuration exists and is not 'disabled'
         return $clientId !== null && $clientId !== '' && $clientId !== '0'
