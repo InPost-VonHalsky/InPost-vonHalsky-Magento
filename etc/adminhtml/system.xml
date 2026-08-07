@@ -115,6 +115,12 @@
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
                     <config_path>inpost_vonhalsky/delivery_mapping/auto_create_shipment</config_path>
                 </field>
+
+                <field id="default_region_code" translate="label comment" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Fallback Region for Imported Orders</label>
+                    <comment><![CDATA[Region assigned to marketplace order addresses when InPost does not supply one. Required for countries listed in <strong>Stores &gt; Configuration &gt; General &gt; General &gt; State Options &gt; State is Required for</strong> that also have regions defined - Magento rejects such addresses without a region and the order will not convert. Enter a region code or name, e.g. <strong>PL-14</strong> for mazowieckie. Leave empty if the country does not require a region.]]></comment>
+                    <config_path>inpost_vonhalsky/delivery_mapping/default_region_code</config_path>
+                </field>
             </group>
 
             <group id="cron_settings" translate="label" type="text" sortOrder="25" showInDefault="1" showInWebsite="1" showInStore="1">

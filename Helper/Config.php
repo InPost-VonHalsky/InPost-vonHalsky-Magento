@@ -20,6 +20,7 @@ class Config extends AbstractHelper
     private const XML_PATH_AUTHORIZATION_SERVICE_URL = 'inpost_vonhalsky/api_settings/authorization_service_url';
     private const XML_PATH_USER_ORGANIZATIONS_ENDPOINT = 'inpost_vonhalsky/api_settings/user_organizations_endpoint';
     private const XML_PATH_ADMIN_ACCOUNT = 'inpost_vonhalsky/api_settings/admin_account';
+    private const XML_PATH_DEFAULT_REGION_CODE = 'inpost_vonhalsky/delivery_mapping/default_region_code';
     private const XML_PATH_TEST_MODE = 'inpost_vonhalsky/general/test_mode';
     private const XML_PATH_OFFER_RETURN_POLICY = 'inpost_offer_defaults/policies_shipping/default_return_policy';
     private const XML_PATH_OFFER_COMPLAINT_POLICY = 'inpost_offer_defaults/policies_shipping/default_complaint_policy';
@@ -105,6 +106,21 @@ private const XML_PATH_CRON_SYNC_ORDERS_ENABLED = 'inpost_vonhalsky/cron_setting
 
         // Return the value as-is, including 'disabled' if explicitly set
         return $value;
+    }
+
+    /**
+     * Region code used for imported order addresses when InPost does not supply one.
+     *
+     * @param int|null $storeId
+     * @return string|null
+     */
+    public function getDefaultRegionCode(?int $storeId = null): ?string
+    {
+        return $this->scopeConfig->getValue(
+            self::XML_PATH_DEFAULT_REGION_CODE,
+            ScopeInterface::SCOPE_STORE,
+            $storeId
+        );
     }
 
     /**
