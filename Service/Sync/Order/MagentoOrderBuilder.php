@@ -3,13 +3,16 @@ declare(strict_types=1);
 
 namespace Inpost\VonHalsky\Service\Sync\Order;
 
+use Inpost\VonHalsky\Helper\Config;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Quote\Api\CartManagementInterface;
 use Magento\Quote\Api\CartRepositoryInterface;
 use Magento\Quote\Model\QuoteFactory;
 use Magento\Quote\Api\Data\CartInterface;
+use Magento\Quote\Model\Quote\Address;
 use Magento\Quote\Model\Quote\Address\RateFactory;
 use Magento\Customer\Api\Data\CustomerInterface;
+use Magento\Directory\Model\RegionFactory;
 use Magento\Store\Model\StoreManagerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -27,6 +30,8 @@ class MagentoOrderBuilder
         private readonly InpostOrderDataExtractor $dataExtractor,
         private readonly DeliveryMethodMapper $deliveryMethodMapper,
         private readonly RateFactory $rateFactory,
+        private readonly RegionFactory $regionFactory,
+        private readonly Config $configHelper,
         private readonly LoggerInterface $logger
     ) {
     }
@@ -247,13 +252,7 @@ class MagentoOrderBuilder
         $billingAddress->setPostcode($addressData['postCode']);
         $billingAddress->setCountryId($this->dataExtractor->mapCountryCode($addressData['countryCode']));
 
-        if ($addressData['regionCode']) {
-            $billingAddress->setRegion($addressData['regionCode']);
-            $billingAddress->setRegionId(null);
-        } else {
-            $billingAddress->setRegionId(null);
-            $billingAddress->setRegion($addressData['countryCode'] === 'PL' ? 'Poland' : 'Unknown Region');
-        }
+        $this->applyRegion($billingAddress, $addressData, (int) $quote->getStoreId());
     }
 
     /**
@@ -286,13 +285,7 @@ class MagentoOrderBuilder
         $shippingAddress->setPostcode($addressData['postCode']);
         $shippingAddress->setCountryId($this->dataExtractor->mapCountryCode($addressData['countryCode']));
 
-        if ($addressData['regionCode']) {
-            $shippingAddress->setRegion($addressData['regionCode']);
-            $shippingAddress->setRegionId(null);
-        } else {
-            $shippingAddress->setRegionId(null);
-            $shippingAddress->setRegion($addressData['countryCode'] === 'PL' ? 'Poland' : 'Unknown Region');
-        }
+        $this->applyRegion($shippingAddress, $addressData, (int) $quote->getStoreId());
 
         // Resolve the Magento shipping method from the marketplace delivery type.
         $delivery = $orderData['delivery'] ?? [];
@@ -357,5 +350,77 @@ class MagentoOrderBuilder
         }
 
         return 0.0;
+    }
+
+    /**
+     * Resolve the address region to a real directory region whenever possible.
+     *
+     * Magento rejects an address when the country is listed in
+     * general/region/state_required, has regions in directory_country_region and no
+     * region_id is set - the order then fails with '"regionId" is required'. Storing the
+     * region as free text (the previous behaviour) does not satisfy that rule, so every
+     * order for such a country failed to convert.
+     *
+     * Resolution order:
+     *  1. the region supplied by InPost, matched by code and then by name,
+     *  2. the fallback region configured by the merchant,
+     *  3. free text, preserving the previous behaviour for countries that allow it.
+     *
+     * @param Address $address
+     * @param array $addressData
+     * @param int $storeId store the order belongs to - the fallback region is store scoped
+     */
+    private function applyRegion(Address $address, array $addressData, int $storeId): void
+    {
+        $countryId = $this->dataExtractor->mapCountryCode($addressData['countryCode']);
+        $supplied = trim((string) ($addressData['regionCode'] ?? ''));
+
+        if ($supplied !== '' && $this->assignRegion($address, $countryId, $supplied)) {
+            return;
+        }
+
+        $fallback = trim((string) $this->configHelper->getDefaultRegionCode($storeId));
+        if ($fallback !== '' && $this->assignRegion($address, $countryId, $fallback)) {
+            return;
+        }
+
+        // Nothing resolvable - keep the previous behaviour so countries that do not
+        // require a region are unaffected.
+        $address->setRegionId(null);
+        $address->setRegion($supplied !== '' ? $supplied : ($addressData['countryCode'] === 'PL' ? 'Poland' : 'Unknown Region'));
+
+        $this->logger->warning(
+            'InPost order address has no resolvable region. If the country requires one, '
+            . 'the order will not convert. Set a fallback region under '
+            . 'Stores > Configuration > InPost > VonHalsky > Delivery Method Mapping, '
+            . 'or remove the country from general/region/state_required.',
+            ['country' => $countryId, 'supplied_region' => $supplied]
+        );
+    }
+
+    /**
+     * Look up a directory region by code and then by name, and apply it to the address.
+     *
+     * @param Address $address
+     * @param string $countryId
+     * @param string $value
+     * @return bool whether a region was found and applied
+     */
+    private function assignRegion(Address $address, string $countryId, string $value): bool
+    {
+        $region = $this->regionFactory->create()->loadByCode($value, $countryId);
+
+        if (!$region->getId()) {
+            $region = $this->regionFactory->create()->loadByName($value, $countryId);
+        }
+
+        if (!$region->getId()) {
+            return false;
+        }
+
+        $address->setRegionId((int) $region->getId());
+        $address->setRegion($region->getName());
+
+        return true;
     }
 }
